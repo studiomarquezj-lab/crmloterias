@@ -154,10 +154,10 @@ export default function ReportsPage() {
   return (
     <AppShell>
       <div className="mx-auto max-w-6xl space-y-6 p-6">
-        <header className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-betf4-border bg-white p-5 shadow-sm">
+        <header className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
           <div>
-            <h1 className="flex items-center gap-2 text-xl font-bold text-betf4-navy">
-              <BarChart3 className="h-5 w-5 text-betf4-blue" />
+            <h1 className="flex items-center gap-2 text-xl font-bold text-slate-900">
+              <BarChart3 className="h-5 w-5 text-emerald-600" />
               Cierre Diario, Reportes y Cruce de Ganadores
             </h1>
             <p className="mt-1 text-xs text-slate-500">
@@ -169,7 +169,7 @@ export default function ReportsPage() {
               type="date"
               value={date}
               onChange={(e) => setDate(e.target.value)}
-              className="rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-xs font-semibold text-betf4-navy"
+              className="rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-900"
             />
             <button
               type="button"
@@ -190,7 +190,7 @@ export default function ReportsPage() {
             <button
               type="button"
               onClick={() => void handleDispatchNow()}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-betf4-blue px-3.5 py-2 text-xs font-bold text-white hover:bg-betf4-blueDark"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-emerald-700"
             >
               <Send className="h-3.5 w-3.5" />
               Enviar Resumen Ahora
@@ -199,7 +199,7 @@ export default function ReportsPage() {
         </header>
 
         {feedback && (
-          <div className="rounded-xl border border-betf4-border bg-betf4-surfaceAlt px-4 py-3 text-xs font-semibold text-betf4-navy">
+          <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-semibold text-emerald-800">
             {feedback}
           </div>
         )}
@@ -207,34 +207,34 @@ export default function ReportsPage() {
         {summary && (
           <>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              <div className="rounded-2xl border border-betf4-border bg-white p-4 shadow-sm">
+              <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
                 <div className="text-[11px] font-semibold text-slate-500">Ventas Confirmadas (Eq. VES)</div>
-                <div className="mt-1 text-xl font-black text-betf4-blue">
+                <div className="mt-1 text-xl font-black text-emerald-700">
                   {formatMoney(summary.totals.totalPaidSalesVes, 'VES')}
                 </div>
                 <div className="text-xs font-semibold text-slate-500">
                   ≈ {formatMoney(summary.totals.totalPaidSalesUsd, 'USD')}
                 </div>
               </div>
-              <div className="rounded-2xl border border-betf4-border bg-white p-4 shadow-sm">
+              <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
                 <div className="text-[11px] font-semibold text-slate-500">Premios Pagados</div>
                 <div className="mt-1 text-xl font-black text-indigo-700">
                   {formatMoney(summary.totals.totalPrizesPaidVes, 'VES')}
                 </div>
                 <div className="text-xs text-slate-500">{summary.ticketCounts.COBRADO} tickets cobrados</div>
               </div>
-              <div className="rounded-2xl border border-betf4-border bg-white p-4 shadow-sm">
+              <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
                 <div className="text-[11px] font-semibold text-slate-500">Utilidad Neta del Día</div>
-                <div className="mt-1 text-xl font-black text-betf4-navy">
+                <div className="mt-1 text-xl font-black text-slate-900">
                   {formatMoney(summary.totals.netProfitVes, 'VES')}
                 </div>
-                <div className="text-xs font-semibold text-betf4-blue">
+                <div className="text-xs font-semibold text-emerald-700">
                   ≈ {formatMoney(summary.totals.netProfitUsd, 'USD')}
                 </div>
               </div>
-              <div className="rounded-2xl border border-betf4-border bg-white p-4 shadow-sm">
+              <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
                 <div className="text-[11px] font-semibold text-slate-500">Pagos Reportados</div>
-                <div className="mt-1 text-sm font-bold text-betf4-navy">
+                <div className="mt-1 text-sm font-bold text-slate-900">
                   ✅ {summary.paymentCounts.APROBADO} Aprob. · ⏳ {summary.paymentCounts.PENDIENTE} Pend. · ❌{' '}
                   {summary.paymentCounts.RECHAZADO} Rech.
                 </div>
@@ -263,11 +263,11 @@ export default function ReportsPage() {
                         key={w.ticketId}
                         className="rounded-xl border border-amber-300 bg-white p-3 text-xs shadow-sm"
                       >
-                        <div className="flex justify-between font-bold text-betf4-navy">
+                        <div className="flex justify-between font-bold text-slate-900">
                           <span>
                             🏆 {w.ticketCode} · {w.playerName}
                           </span>
-                          <span className="text-betf4-blue">
+                          <span className="text-emerald-700">
                             Premio est.: {formatMoney(w.estimatedPrize, w.currency)}
                           </span>
                         </div>
@@ -282,9 +282,9 @@ export default function ReportsPage() {
             )}
 
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-              <section className="rounded-2xl border border-betf4-border bg-white p-5 shadow-sm">
+              <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
                 <div className="flex items-center justify-between gap-2">
-                  <h2 className="text-sm font-bold text-betf4-navy">Vista Previa del Mensaje Diario</h2>
+                  <h2 className="text-sm font-bold text-slate-900">Vista Previa del Mensaje Diario</h2>
                   <button
                     type="button"
                     onClick={() => void handleCopyMessage()}
@@ -307,20 +307,20 @@ export default function ReportsPage() {
                       type="button"
                       onClick={() => setActiveRoleTab(t.id)}
                       className={`rounded-md py-1.5 text-xs font-bold transition ${
-                        activeRoleTab === t.id ? 'bg-white text-betf4-blue shadow-sm' : 'text-slate-500'
+                        activeRoleTab === t.id ? 'bg-white text-emerald-700 shadow-sm' : 'text-slate-500'
                       }`}
                     >
                       {t.label}
                     </button>
                   ))}
                 </div>
-                <pre className="mt-3 whitespace-pre-wrap rounded-xl border border-betf4-border bg-slate-50 p-4 font-mono text-xs leading-relaxed text-slate-800">
+                <pre className="mt-3 whitespace-pre-wrap rounded-xl border border-slate-200 bg-slate-50 p-4 font-mono text-xs leading-relaxed text-slate-800">
                   {summary.messages[activeRoleTab]}
                 </pre>
               </section>
 
-              <section className="rounded-2xl border border-betf4-border bg-white p-5 shadow-sm">
-                <h2 className="text-sm font-bold text-betf4-navy">
+              <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                <h2 className="text-sm font-bold text-slate-900">
                   Configuración de Envío Automático (Telegram / WhatsApp / Correo)
                 </h2>
                 <form onSubmit={(e) => void handleSaveRecipients(e)} className="mt-3 space-y-3">
@@ -363,7 +363,7 @@ export default function ReportsPage() {
                   </div>
                   <div className="space-y-2">
                     {recipients.map((r, idx) => (
-                      <div key={r.role} className="rounded-xl border border-betf4-border bg-slate-50 p-3 text-xs">
+                      <div key={r.role} className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs">
                         <div className="mb-2 flex items-center justify-between font-bold text-slate-800">
                           <span>{r.label}</span>
                           <label className="inline-flex items-center gap-1 text-[11px] font-normal">

@@ -86,7 +86,7 @@ function channelBadge(channel: string) {
   if (channel === 'TELEGRAM') {
     return { label: 'Telegram Ventas', cls: 'bg-sky-100 text-sky-800' };
   }
-  return { label: 'Chat Oficial', cls: 'bg-betf4-surfaceAlt text-betf4-navy' };
+  return { label: 'Chat Oficial', cls: 'bg-emerald-100 text-emerald-800' };
 }
 
 export default function InboxPage() {
@@ -317,9 +317,9 @@ export default function InboxPage() {
       >
         {/* Columna 1: Lista de conversaciones + filtro 3 canales */}
         {showLeftPanel && (
-        <section className="flex flex-col border-r border-betf4-border bg-white">
-          <div className="border-b border-betf4-border p-4">
-            <h1 className="text-base font-bold text-betf4-navy">Bandeja Unificada</h1>
+        <section className="flex flex-col border-r border-slate-200 bg-white">
+          <div className="border-b border-slate-200 p-4">
+            <h1 className="text-base font-bold text-slate-900">Bandeja Unificada</h1>
             <div className="relative mt-2.5">
               <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
               <input
@@ -327,7 +327,7 @@ export default function InboxPage() {
                 placeholder="Buscar jugador, +58 o ID Betf4..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="w-full rounded-lg border border-betf4-border bg-slate-50 py-2 pl-9 pr-3 text-xs text-betf4-navy placeholder-slate-400 outline-none focus:border-betf4-blue focus:bg-white"
+                className="w-full rounded-lg border border-slate-200 bg-slate-50 py-2 pl-9 pr-3 text-xs text-slate-900 placeholder-slate-400 outline-none focus:border-emerald-500 focus:bg-white"
               />
             </div>
 
@@ -345,7 +345,7 @@ export default function InboxPage() {
                   onClick={() => setChannelFilter(ch.id)}
                   className={`rounded-full px-2.5 py-1 text-[11px] font-semibold transition ${
                     channelFilter === ch.id
-                      ? 'bg-betf4-blue text-white'
+                      ? 'bg-emerald-600 text-white'
                       : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                   }`}
                 >
@@ -361,7 +361,7 @@ export default function InboxPage() {
                   type="button"
                   onClick={() => setStatusFilter(st)}
                   className={`rounded-md py-1 text-[11px] font-semibold transition ${
-                    statusFilter === st ? 'bg-white text-betf4-navy shadow-sm' : 'text-slate-500'
+                    statusFilter === st ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500'
                   }`}
                 >
                   {st === 'OPEN' ? 'Abiertos' : st === 'PENDING' ? 'Pend.' : 'Resueltos'}
@@ -386,16 +386,16 @@ export default function InboxPage() {
                     onClick={() => setSelectedId(conv.id)}
                     className={`flex w-full items-start gap-3 px-4 py-3.5 text-left transition ${
                       active
-                        ? 'border-l-2 border-l-betf4-blue bg-betf4-surfaceAlt/70'
+                        ? 'border-l-2 border-l-emerald-600 bg-emerald-50/70'
                         : 'hover:bg-slate-50'
                     }`}
                   >
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-betf4-surfaceAlt text-xs font-bold text-betf4-navy">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-xs font-bold text-emerald-800">
                       {conv.contact.fullName.slice(0, 2).toUpperCase()}
                     </div>
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="truncate text-sm font-semibold text-betf4-navy">
+                        <span className="truncate text-sm font-semibold text-slate-900">
                           {conv.contact.fullName}
                         </span>
                         <span className={`shrink-0 rounded px-1.5 py-0.5 text-[10px] font-semibold ${badge.cls}`}>
@@ -419,13 +419,13 @@ export default function InboxPage() {
         <section className="flex min-w-0 flex-col bg-slate-50">
           {selectedConv ? (
             <>
-              <header className="flex items-center justify-between gap-2 border-b border-betf4-border bg-white px-4 py-3">
+              <header className="flex items-center justify-between gap-2 border-b border-slate-200 bg-white px-4 py-3">
                 <div className="flex items-center gap-2.5">
                   <button
                     type="button"
                     onClick={() => setShowLeftPanel((v) => !v)}
                     title={showLeftPanel ? 'Ocultar lista de chats' : 'Mostrar lista de chats'}
-                    className="hidden rounded-lg border border-betf4-border p-1.5 text-slate-500 transition hover:bg-slate-100 hover:text-betf4-navy lg:inline-flex"
+                    className="hidden rounded-lg border border-slate-200 p-1.5 text-slate-500 transition hover:bg-slate-100 hover:text-slate-900 lg:inline-flex"
                   >
                     {showLeftPanel ? (
                       <PanelLeftClose className="h-4 w-4" />
@@ -433,11 +433,11 @@ export default function InboxPage() {
                       <PanelLeftOpen className="h-4 w-4" />
                     )}
                   </button>
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-betf4-surfaceAlt text-sm font-bold text-betf4-navy">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-sm font-bold text-emerald-800">
                     {selectedConv.contact.fullName.slice(0, 2).toUpperCase()}
                   </div>
                   <div className="min-w-0">
-                    <div className="truncate text-sm font-bold text-betf4-navy">
+                    <div className="truncate text-sm font-bold text-slate-900">
                       {selectedConv.contact.fullName}
                     </div>
                     <div className="truncate text-xs text-slate-500">
@@ -451,8 +451,8 @@ export default function InboxPage() {
                     onClick={() => void handleResolve()}
                     className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
                       selectedConv.status === 'RESOLVED'
-                        ? 'bg-betf4-blue text-white hover:bg-betf4-blueDark'
-                        : 'border border-betf4-border bg-white text-slate-700 hover:border-emerald-300 hover:bg-betf4-surfaceAlt hover:text-betf4-navy'
+                        ? 'bg-emerald-600 text-white hover:bg-emerald-700'
+                        : 'border border-slate-200 bg-white text-slate-700 hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-800'
                     }`}
                   >
                     <CheckCircle2 className="h-3.5 w-3.5" />
@@ -462,7 +462,7 @@ export default function InboxPage() {
                     type="button"
                     onClick={() => setShowRightPanel((v) => !v)}
                     title={showRightPanel ? 'Ocultar panel de tickets' : 'Mostrar panel de tickets'}
-                    className="hidden items-center gap-1 rounded-lg border border-betf4-border px-2.5 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-betf4-navy lg:inline-flex"
+                    className="hidden items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 lg:inline-flex"
                   >
                     {showRightPanel ? (
                       <PanelRightClose className="h-4 w-4" />
@@ -488,8 +488,8 @@ export default function InboxPage() {
                         isNote
                           ? 'self-end border border-amber-300 bg-amber-50 text-amber-950'
                           : isInbound
-                            ? 'self-start rounded-tl-sm border border-betf4-border bg-white text-betf4-navy'
-                            : 'self-end rounded-tr-sm bg-betf4-blue text-white'
+                            ? 'self-start rounded-tl-sm border border-slate-200 bg-white text-slate-900'
+                            : 'self-end rounded-tr-sm bg-emerald-600 text-white'
                       }`}
                     >
                       {isNote && (
@@ -501,7 +501,7 @@ export default function InboxPage() {
                         <img
                           src={att.dataUrl}
                           alt={att.fileName ?? 'Comprobante'}
-                          className="mb-2 max-h-64 rounded-lg border border-betf4-border object-contain"
+                          className="mb-2 max-h-64 rounded-lg border border-slate-200 object-contain"
                         />
                       )}
                       {att?.kind === 'audio' && (
@@ -525,14 +525,14 @@ export default function InboxPage() {
 
               <form
                 onSubmit={(e) => void handleSendMessage(e)}
-                className="border-t border-betf4-border bg-white p-4"
+                className="border-t border-slate-200 bg-white p-4"
               >
                 <div className="mb-2 flex gap-2">
                   <button
                     type="button"
                     onClick={() => setIsInternalNote(false)}
                     className={`rounded-md px-2.5 py-1 text-xs font-semibold transition ${
-                      !isInternalNote ? 'bg-betf4-blue text-white' : 'bg-slate-100 text-slate-600'
+                      !isInternalNote ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-600'
                     }`}
                   >
                     Responder al jugador
@@ -557,14 +557,14 @@ export default function InboxPage() {
                         ? 'Escribe una nota interna para el equipo...'
                         : 'Escribe tu respuesta para el jugador...'
                     }
-                    className="flex-1 rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm text-betf4-navy placeholder-slate-400 outline-none focus:border-betf4-blue focus:bg-white"
+                    className="flex-1 rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 outline-none focus:border-emerald-500 focus:bg-white"
                   />
                   <button
                     type="submit"
                     className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-sm font-semibold text-white transition ${
                       isInternalNote
                         ? 'bg-amber-500 hover:bg-amber-600'
-                        : 'bg-betf4-blue hover:bg-betf4-blueDark'
+                        : 'bg-emerald-600 hover:bg-emerald-700'
                     }`}
                   >
                     <Send className="h-4 w-4" />
@@ -583,13 +583,13 @@ export default function InboxPage() {
 
         {/* Columna 3: Módulo Nativo de Venta de Loterías + Betf4 */}
         {showRightPanel && (
-        <aside className="overflow-y-auto border-l border-betf4-border bg-white p-4">
+        <aside className="overflow-y-auto border-l border-slate-200 bg-white p-4">
           <div className="mb-3 grid grid-cols-2 gap-1 rounded-lg bg-slate-100 p-1">
             <button
               type="button"
               onClick={() => setRightTab('TICKET')}
               className={`inline-flex items-center justify-center gap-1.5 rounded-md py-1.5 text-xs font-semibold transition ${
-                rightTab === 'TICKET' ? 'bg-white text-betf4-blue shadow-sm' : 'text-slate-500'
+                rightTab === 'TICKET' ? 'bg-white text-emerald-700 shadow-sm' : 'text-slate-500'
               }`}
             >
               <Ticket className="h-3.5 w-3.5" />
@@ -599,7 +599,7 @@ export default function InboxPage() {
               type="button"
               onClick={() => setRightTab('BETF4')}
               className={`inline-flex items-center justify-center gap-1.5 rounded-md py-1.5 text-xs font-semibold transition ${
-                rightTab === 'BETF4' ? 'bg-white text-betf4-navy shadow-sm' : 'text-slate-500'
+                rightTab === 'BETF4' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500'
               }`}
             >
               <Wallet className="h-3.5 w-3.5" />
@@ -608,7 +608,7 @@ export default function InboxPage() {
           </div>
 
           {feedback && (
-            <div className="mb-3 rounded-lg border border-betf4-border bg-betf4-surfaceAlt px-3 py-2 text-xs font-medium text-betf4-navy">
+            <div className="mb-3 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-800">
               {feedback}
             </div>
           )}
@@ -652,13 +652,13 @@ export default function InboxPage() {
 
                 <form
                   onSubmit={(e) => void handleIssueTicket(e)}
-                  className="space-y-3 rounded-xl border border-betf4-border bg-betf4-surfaceAlt/40 p-3.5"
+                  className="space-y-3 rounded-xl border border-emerald-200 bg-emerald-50/40 p-3.5"
                 >
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-betf4-navy">
+                    <span className="text-xs font-bold text-slate-900">
                       Emisión Nativa de Ticket (Betf4)
                     </span>
-                    <span className="rounded bg-betf4-surfaceAlt px-2 py-0.5 text-[10px] font-bold text-betf4-navy">
+                    <span className="rounded bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-800">
                       {betf4.adapterMode}
                     </span>
                   </div>
@@ -678,7 +678,7 @@ export default function InboxPage() {
                           setPlayMode('Triple (×600)');
                         }
                       }}
-                      className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs text-betf4-navy outline-none focus:border-betf4-blue"
+                      className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs text-slate-900 outline-none focus:border-emerald-500"
                     >
                       {OFFICIAL_LOTTERIES.map((lot) => (
                         <option key={lot} value={lot}>
@@ -689,8 +689,8 @@ export default function InboxPage() {
                   </div>
 
                   {lotteryName === 'Zoológico Activo' ? (
-                    <div className="rounded-lg border border-betf4-border bg-white px-2.5 py-2 text-[11px] text-slate-700">
-                      <span className="font-bold text-betf4-navy">Modalidad única oficial:</span> Acierto ×60 · Aprox. ×2 · Comodín (63) ×120
+                    <div className="rounded-lg border border-emerald-200 bg-white px-2.5 py-2 text-[11px] text-slate-700">
+                      <span className="font-bold text-emerald-800">Modalidad única oficial:</span> Acierto ×60 · Aprox. ×2 · Comodín (63) ×120
                     </div>
                   ) : (
                     <div>
@@ -700,7 +700,7 @@ export default function InboxPage() {
                       <select
                         value={playMode}
                         onChange={(e) => setPlayMode(e.target.value)}
-                        className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs text-betf4-navy outline-none"
+                        className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs text-slate-900 outline-none"
                       >
                         {PLAY_MODES.filter(
                           (m) => !m.includes('Animalito') && !m.includes('Comodín') && !m.includes('Aproximación'),
@@ -725,7 +725,7 @@ export default function InboxPage() {
                           setTicketCurrency(cur);
                           setTicketPayMethod(PAYMENT_METHODS_BY_CURRENCY[cur][0]!.code);
                         }}
-                        className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs font-semibold text-betf4-navy outline-none"
+                        className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs font-semibold text-slate-900 outline-none"
                       >
                         <option value="VES">VES (Bs.)</option>
                         <option value="USD">USD ($)</option>
@@ -740,7 +740,7 @@ export default function InboxPage() {
                       <select
                         value={ticketPayMethod}
                         onChange={(e) => setTicketPayMethod(e.target.value)}
-                        className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs text-betf4-navy outline-none"
+                        className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs text-slate-900 outline-none"
                       >
                         {PAYMENT_METHODS_BY_CURRENCY[ticketCurrency].map((pm) => (
                           <option key={pm.code} value={pm.code}>
@@ -760,7 +760,7 @@ export default function InboxPage() {
                         type="text"
                         value={drawTime}
                         onChange={(e) => setDrawTime(e.target.value)}
-                        className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs text-betf4-navy outline-none"
+                        className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs text-slate-900 outline-none"
                       />
                     </div>
                     <div>
@@ -774,7 +774,7 @@ export default function InboxPage() {
                         placeholder="200.00"
                         value={ticketAmount}
                         onChange={(e) => setTicketAmount(e.target.value)}
-                        className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs text-betf4-navy outline-none focus:border-betf4-blue"
+                        className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs text-slate-900 outline-none focus:border-emerald-500"
                       />
                     </div>
                   </div>
@@ -796,8 +796,8 @@ export default function InboxPage() {
                           onClick={() => setDrawTime(h)}
                           className={`rounded-md px-2 py-1 text-[10px] font-bold transition ${
                             drawTime === h
-                              ? 'bg-betf4-blue text-white'
-                              : 'border border-betf4-border bg-white text-slate-600 hover:bg-slate-100'
+                              ? 'bg-emerald-600 text-white'
+                              : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-100'
                           }`}
                         >
                           {h}
@@ -807,13 +807,13 @@ export default function InboxPage() {
                   </div>
 
                   {lotteryName === 'Zoológico Activo' && (
-                    <div className="rounded-lg border border-betf4-border bg-white p-2">
+                    <div className="rounded-lg border border-slate-200 bg-white p-2">
                       <input
                         type="text"
                         placeholder="Buscar animalito (ej. Jaguar, 63, Comodín, Tigre)..."
                         value={animalSearch}
                         onChange={(e) => setAnimalSearch(e.target.value)}
-                        className="mb-1.5 w-full rounded border border-betf4-border bg-slate-50 px-2 py-1 text-[11px] outline-none focus:border-betf4-blue"
+                        className="mb-1.5 w-full rounded border border-slate-200 bg-slate-50 px-2 py-1 text-[11px] outline-none focus:border-emerald-500"
                       />
                       <div className="flex max-h-24 flex-wrap gap-1 overflow-y-auto">
                         {ZOO_ANIMALS.filter(
@@ -831,7 +831,7 @@ export default function InboxPage() {
                                 const label = `${a.code} ${a.name}`;
                                 setNumbers((prev) => (prev ? `${prev} · ${label}` : label));
                               }}
-                              className="rounded border border-betf4-border bg-betf4-surfaceAlt px-1.5 py-0.5 text-[10px] font-semibold text-emerald-900 hover:bg-betf4-blue hover:text-white"
+                              className="rounded border border-emerald-200 bg-emerald-50 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-900 hover:bg-emerald-600 hover:text-white"
                             >
                               {a.code} {a.name}
                             </button>
@@ -867,7 +867,7 @@ export default function InboxPage() {
                       placeholder="Ej: 452 Triple A, 07 Perro"
                       value={numbers}
                       onChange={(e) => setNumbers(e.target.value)}
-                      className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs text-betf4-navy outline-none focus:border-betf4-blue"
+                      className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs text-slate-900 outline-none focus:border-emerald-500"
                     />
                   </div>
 
@@ -880,7 +880,7 @@ export default function InboxPage() {
                       placeholder="Últimos 6 dígitos"
                       value={paymentRef}
                       onChange={(e) => setPaymentRef(e.target.value)}
-                      className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs text-betf4-navy outline-none"
+                      className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs text-slate-900 outline-none"
                     />
                   </div>
 
@@ -895,7 +895,7 @@ export default function InboxPage() {
                         className={`rounded-lg border py-1.5 text-[11px] font-bold transition ${
                           ticketInitialStatus === 'SOLICITUD'
                             ? 'border-amber-400 bg-amber-50 text-amber-900'
-                            : 'border-betf4-border bg-white text-slate-500'
+                            : 'border-slate-200 bg-white text-slate-500'
                         }`}
                       >
                         ⏳ Solicitud (Pend. Pago)
@@ -905,8 +905,8 @@ export default function InboxPage() {
                         onClick={() => setTicketInitialStatus('PAGADO')}
                         className={`rounded-lg border py-1.5 text-[11px] font-bold transition ${
                           ticketInitialStatus === 'PAGADO'
-                            ? 'border-betf4-blue bg-betf4-surfaceAlt text-emerald-900'
-                            : 'border-betf4-border bg-white text-slate-500'
+                            ? 'border-emerald-500 bg-emerald-100 text-emerald-900'
+                            : 'border-slate-200 bg-white text-slate-500'
                         }`}
                       >
                         ✅ Pagado (Confirmado)
@@ -916,7 +916,7 @@ export default function InboxPage() {
 
                   <button
                     type="submit"
-                    className="w-full rounded-lg bg-betf4-blue py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-betf4-blueDark"
+                    className="w-full rounded-lg bg-emerald-600 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-emerald-700"
                   >
                     {ticketInitialStatus === 'SOLICITUD'
                       ? '⏳ Registrar Solicitud de Jugada'
@@ -941,7 +941,7 @@ export default function InboxPage() {
                         onClick={() => setTicketListFilter(st.id)}
                         className={`rounded py-1 text-[10px] font-bold ${
                           ticketListFilter === st.id
-                            ? 'bg-white text-betf4-blue shadow-sm'
+                            ? 'bg-white text-emerald-700 shadow-sm'
                             : 'text-slate-500'
                         }`}
                       >
@@ -972,10 +972,10 @@ export default function InboxPage() {
                       .map((act) => (
                         <div
                           key={act.id}
-                          className="rounded-lg border border-betf4-border bg-slate-50 p-2.5 text-xs"
+                          className="rounded-lg border border-slate-200 bg-slate-50 p-2.5 text-xs"
                         >
                           <div className="flex items-center justify-between gap-2">
-                            <span className="font-bold text-betf4-navy">
+                            <span className="font-bold text-slate-900">
                               {act.referenceCode ?? act.actionType}
                             </span>
                             <span
@@ -984,7 +984,7 @@ export default function InboxPage() {
                                   ? 'bg-amber-100 text-amber-900'
                                   : act.parsedStatus === 'COBRADO'
                                     ? 'bg-indigo-100 text-indigo-900'
-                                    : 'bg-betf4-surfaceAlt text-emerald-900'
+                                    : 'bg-emerald-100 text-emerald-900'
                               }`}
                             >
                               {act.parsedStatus}
@@ -996,7 +996,7 @@ export default function InboxPage() {
                             </div>
                           )}
                           {act.amount != null && (
-                            <div className="mt-0.5 font-bold text-betf4-blue">
+                            <div className="mt-0.5 font-bold text-emerald-700">
                               {formatMoney(act.amount, act.currency)}
                             </div>
                           )}
@@ -1005,7 +1005,7 @@ export default function InboxPage() {
                               <button
                                 type="button"
                                 onClick={() => void handleChangeTicketStatus(act.id, 'PAGADO')}
-                                className="flex-1 rounded bg-betf4-blue py-1 text-[10px] font-bold text-white hover:bg-betf4-blueDark"
+                                className="flex-1 rounded bg-emerald-600 py-1 text-[10px] font-bold text-white hover:bg-emerald-700"
                               >
                                 ✅ Confirmar Pago → PAGADO
                               </button>
@@ -1027,7 +1027,7 @@ export default function InboxPage() {
               </div>
             ) : (
               <div className="space-y-4">
-                <div className="rounded-xl border border-betf4-border bg-slate-50 p-3.5">
+                <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
                   <div className="text-xs font-semibold text-slate-600">Vincular ID Betf4</div>
                   <form onSubmit={(e) => void handleLinkBetf4(e)} className="mt-2 flex gap-1.5">
                     <input
@@ -1035,7 +1035,7 @@ export default function InboxPage() {
                       value={linkInput}
                       onChange={(e) => setLinkInput(e.target.value)}
                       placeholder="ID jugador en Betf4"
-                      className="min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-betf4-navy outline-none"
+                      className="min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 outline-none"
                     />
                     <button
                       type="submit"
@@ -1049,13 +1049,13 @@ export default function InboxPage() {
 
                 <form
                   onSubmit={(e) => void handleLogBetf4Action(e)}
-                  className="space-y-2.5 rounded-xl border border-betf4-border bg-slate-50 p-3.5"
+                  className="space-y-2.5 rounded-xl border border-slate-200 bg-slate-50 p-3.5"
                 >
-                  <div className="text-xs font-bold text-betf4-navy">Registrar Pago de Premio / Recarga</div>
+                  <div className="text-xs font-bold text-slate-900">Registrar Pago de Premio / Recarga</div>
                   <select
                     value={actionType}
                     onChange={(e) => setActionType(e.target.value as typeof actionType)}
-                    className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs text-betf4-navy"
+                    className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs text-slate-900"
                   >
                     <option value="PRIZE_PAYOUT_CONFIRMED">Pago de premio confirmado</option>
                     <option value="RECHARGE_CONFIRMED">Recarga de saldo confirmada</option>
@@ -1067,14 +1067,14 @@ export default function InboxPage() {
                     placeholder="Monto en Bs. (VES)"
                     value={actionAmount}
                     onChange={(e) => setActionAmount(e.target.value)}
-                    className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs text-betf4-navy"
+                    className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs text-slate-900"
                   />
                   <input
                     type="text"
                     placeholder="Referencia bancaria"
                     value={actionRef}
                     onChange={(e) => setActionRef(e.target.value)}
-                    className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs text-betf4-navy"
+                    className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs text-slate-900"
                   />
                   <button
                     type="submit"
@@ -1086,7 +1086,7 @@ export default function InboxPage() {
               </div>
             )
           ) : (
-            <div className="rounded-xl border border-dashed border-betf4-border bg-slate-50 p-6 text-center text-xs text-slate-400">
+            <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50 p-6 text-center text-xs text-slate-400">
               Selecciona una conversación para emitir tickets o ver Betf4.
             </div>
           )}

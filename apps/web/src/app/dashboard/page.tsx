@@ -74,11 +74,11 @@ export default function DashboardPage() {
       <div className="flex-1 overflow-y-auto p-6 lg:p-8">
         <header className="mb-8 flex flex-wrap items-center justify-between gap-4">
           <div>
-            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-betf4-blue">
-              <span className="h-2 w-2 rounded-full bg-betf4-surfaceAlt0" />
+            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-emerald-700">
+              <span className="h-2 w-2 rounded-full bg-emerald-500" />
               Operación B2C Unificada · Venezuela (VES)
             </div>
-            <h1 className="mt-1 text-2xl font-bold tracking-tight text-betf4-navy">
+            <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900">
               Dashboard Ejecutivo
             </h1>
             <p className="mt-0.5 text-sm text-slate-500">
@@ -88,7 +88,7 @@ export default function DashboardPage() {
           <button
             type="button"
             onClick={() => void load()}
-            className="inline-flex items-center gap-2 rounded-lg border border-betf4-border bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-sm transition hover:border-emerald-300 hover:bg-betf4-surfaceAlt hover:text-betf4-navy"
+            className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-sm transition hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-800"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
             Actualizar métricas
@@ -97,14 +97,14 @@ export default function DashboardPage() {
 
         {/* Tarjetas KPI */}
         <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          <div className="rounded-2xl border border-betf4-border bg-white p-5 shadow-sm">
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
             <div className="flex items-center justify-between">
               <span className="text-xs font-semibold text-slate-500">Ventas / Recargas (7d)</span>
-              <div className="rounded-lg bg-betf4-surfaceAlt p-2 text-betf4-blue">
+              <div className="rounded-lg bg-emerald-50 p-2 text-emerald-600">
                 <Wallet className="h-4 w-4" />
               </div>
             </div>
-            <div className="mt-3 text-2xl font-bold tracking-tight text-betf4-navy">
+            <div className="mt-3 text-2xl font-bold tracking-tight text-slate-900">
               {formatVes(kpis?.totalRecharges7dVes)}
             </div>
             <div className="mt-1.5 flex items-center gap-1 text-xs text-slate-500">
@@ -113,31 +113,31 @@ export default function DashboardPage() {
             </div>
           </div>
 
-          <div className="rounded-2xl border border-betf4-border bg-white p-5 shadow-sm">
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
             <div className="flex items-center justify-between">
               <span className="text-xs font-semibold text-slate-500">Pipeline Activo (VES)</span>
               <div className="rounded-lg bg-indigo-50 p-2 text-indigo-600">
                 <TrendingUp className="h-4 w-4" />
               </div>
             </div>
-            <div className="mt-3 text-2xl font-bold tracking-tight text-betf4-navy">
+            <div className="mt-3 text-2xl font-bold tracking-tight text-slate-900">
               {formatVes(kpis?.openPipelineValueVes)}
             </div>
             <div className="mt-1.5 flex items-center gap-1 text-xs text-slate-500">
               <span className="font-semibold text-indigo-700">{kpis?.openOpportunitiesCount ?? 0}</span>
               <span>abiertas ·</span>
-              <span className="font-semibold text-betf4-blue">{kpis?.wonOpportunitiesCount ?? 0} ganadas</span>
+              <span className="font-semibold text-emerald-600">{kpis?.wonOpportunitiesCount ?? 0} ganadas</span>
             </div>
           </div>
 
-          <div className="rounded-2xl border border-betf4-border bg-white p-5 shadow-sm">
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
             <div className="flex items-center justify-between">
               <span className="text-xs font-semibold text-slate-500">Jugadores B2C</span>
               <div className="rounded-lg bg-sky-50 p-2 text-sky-600">
                 <Users className="h-4 w-4" />
               </div>
             </div>
-            <div className="mt-3 text-2xl font-bold tracking-tight text-betf4-navy">
+            <div className="mt-3 text-2xl font-bold tracking-tight text-slate-900">
               {kpis?.totalContacts ?? 0}
             </div>
             <div className="mt-1.5 flex items-center gap-1 text-xs text-slate-500">
@@ -146,19 +146,19 @@ export default function DashboardPage() {
             </div>
           </div>
 
-          <div className="rounded-2xl border border-betf4-border bg-white p-5 shadow-sm">
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
             <div className="flex items-center justify-between">
               <span className="text-xs font-semibold text-slate-500">Conversaciones</span>
               <div className="rounded-lg bg-violet-50 p-2 text-violet-600">
                 <MessageSquare className="h-4 w-4" />
               </div>
             </div>
-            <div className="mt-3 text-2xl font-bold tracking-tight text-betf4-navy">
+            <div className="mt-3 text-2xl font-bold tracking-tight text-slate-900">
               {kpis?.openConversations ?? 0}
             </div>
             <div className="mt-1.5 flex items-center gap-1 text-xs text-slate-500">
               <span>Abiertas ahora ·</span>
-              <span className="font-semibold text-betf4-blue">{kpis?.resolvedConversations ?? 0}</span>
+              <span className="font-semibold text-emerald-600">{kpis?.resolvedConversations ?? 0}</span>
               <span>resueltas</span>
             </div>
           </div>
@@ -166,15 +166,15 @@ export default function DashboardPage() {
 
         {/* Gráficas */}
         <section className="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-3">
-          <div className="rounded-2xl border border-betf4-border bg-white p-5 shadow-sm xl:col-span-2">
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm xl:col-span-2">
             <div className="mb-4 flex items-center justify-between">
               <div>
-                <h2 className="text-sm font-bold text-betf4-navy">
+                <h2 className="text-sm font-bold text-slate-900">
                   Movimiento Betf4 — Ventas/Recargas vs. Premios (VES)
                 </h2>
                 <p className="text-xs text-slate-500">Últimos 7 días auditados</p>
               </div>
-              <span className="rounded-full bg-betf4-surfaceAlt px-2.5 py-1 text-[11px] font-semibold text-betf4-blue ring-1 ring-emerald-200">
+              <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-700 ring-1 ring-emerald-200">
                 Tiempo real
               </span>
             </div>
@@ -183,8 +183,8 @@ export default function DashboardPage() {
                 <AreaChart data={data?.dailySeries ?? []}>
                   <defs>
                     <linearGradient id="recargasLight" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#0017CB" stopOpacity={0.25} />
-                      <stop offset="95%" stopColor="#0017CB" stopOpacity={0} />
+                      <stop offset="5%" stopColor="#059669" stopOpacity={0.25} />
+                      <stop offset="95%" stopColor="#059669" stopOpacity={0} />
                     </linearGradient>
                     <linearGradient id="premiosLight" x1="0" y1="0" x2="0" y2="1">
                       <stop offset="5%" stopColor="#d97706" stopOpacity={0.25} />
@@ -207,7 +207,7 @@ export default function DashboardPage() {
                     type="monotone"
                     dataKey="recargasVes"
                     name="Ventas / Recargas (Bs.)"
-                    stroke="#0017CB"
+                    stroke="#059669"
                     strokeWidth={2.5}
                     fill="url(#recargasLight)"
                   />
@@ -224,9 +224,9 @@ export default function DashboardPage() {
             </div>
           </div>
 
-          <div className="rounded-2xl border border-betf4-border bg-white p-5 shadow-sm">
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
             <div className="mb-4">
-              <h2 className="text-sm font-bold text-betf4-navy">Embudo de Ventas B2C</h2>
+              <h2 className="text-sm font-bold text-slate-900">Embudo de Ventas B2C</h2>
               <p className="text-xs text-slate-500">Jugadores por etapa actual</p>
             </div>
             <div className="h-64 w-full">
@@ -252,10 +252,10 @@ export default function DashboardPage() {
 
         {/* Actividad reciente y Canales activos */}
         <section className="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-3">
-          <div className="rounded-2xl border border-betf4-border bg-white p-5 shadow-sm xl:col-span-2">
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm xl:col-span-2">
             <div className="mb-4 flex items-center gap-2">
-              <Activity className="h-4 w-4 text-betf4-blue" />
-              <h2 className="text-sm font-bold text-betf4-navy">Actividad Reciente</h2>
+              <Activity className="h-4 w-4 text-emerald-600" />
+              <h2 className="text-sm font-bold text-slate-900">Actividad Reciente</h2>
             </div>
             {data?.recentActivities && data.recentActivities.length > 0 ? (
               <div className="divide-y divide-slate-100">
@@ -263,7 +263,7 @@ export default function DashboardPage() {
                   <div key={act.id} className="flex items-start justify-between gap-4 py-3">
                     <div className="min-w-0">
                       <div className="flex items-center gap-2">
-                        <span className="text-xs font-bold text-betf4-navy">{act.contactName}</span>
+                        <span className="text-xs font-bold text-slate-900">{act.contactName}</span>
                         <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-600">
                           {act.type}
                         </span>
@@ -281,30 +281,30 @@ export default function DashboardPage() {
                 ))}
               </div>
             ) : (
-              <div className="rounded-xl border border-dashed border-betf4-border bg-slate-50 p-8 text-center text-xs text-slate-500">
+              <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50 p-8 text-center text-xs text-slate-500">
                 Todavía no hay actividad registrada. Prueba el Chat Web Oficial o registra un jugador para ver actividad en vivo.
               </div>
             )}
           </div>
 
-          <div className="rounded-2xl border border-betf4-border bg-white p-5 shadow-sm">
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
             <div className="mb-4 flex items-center gap-2">
-              <Radio className="h-4 w-4 text-betf4-blue" />
-              <h2 className="text-sm font-bold text-betf4-navy">Tus 3 Canales Oficiales</h2>
+              <Radio className="h-4 w-4 text-emerald-600" />
+              <h2 className="text-sm font-bold text-slate-900">Tus 3 Canales Oficiales</h2>
             </div>
             <div className="space-y-3 text-xs">
-              <div className="flex items-center justify-between rounded-xl border border-betf4-border bg-betf4-surfaceAlt/60 p-3">
+              <div className="flex items-center justify-between rounded-xl border border-emerald-200 bg-emerald-50/60 p-3">
                 <div>
-                  <div className="font-bold text-betf4-navy">Chat Web Oficial (Móvil)</div>
+                  <div className="font-bold text-slate-900">Chat Web Oficial (Móvil)</div>
                   <div className="text-slate-600">Ventas directas · Voz, fotos y tickets</div>
                 </div>
-                <span className="rounded-full bg-betf4-blue px-2.5 py-0.5 font-semibold text-white">
+                <span className="rounded-full bg-emerald-600 px-2.5 py-0.5 font-semibold text-white">
                   Activo
                 </span>
               </div>
               <div className="flex items-center justify-between rounded-xl border border-sky-200 bg-sky-50/60 p-3">
                 <div>
-                  <div className="font-bold text-betf4-navy">Telegram (Ventas)</div>
+                  <div className="font-bold text-slate-900">Telegram (Ventas)</div>
                   <div className="text-slate-600">Integrado vía Chatwoot Bot</div>
                 </div>
                 <span className="rounded-full bg-sky-100 px-2.5 py-0.5 font-semibold text-sky-800">
@@ -313,7 +313,7 @@ export default function DashboardPage() {
               </div>
               <div className="flex items-center justify-between rounded-xl border border-amber-200 bg-amber-50/60 p-3">
                 <div>
-                  <div className="font-bold text-betf4-navy">WhatsApp (Urgencias)</div>
+                  <div className="font-bold text-slate-900">WhatsApp (Urgencias)</div>
                   <div className="text-slate-600">Solo soporte VIP sin riesgo de ban</div>
                 </div>
                 <span className="rounded-full bg-amber-100 px-2.5 py-0.5 font-semibold text-amber-800">
