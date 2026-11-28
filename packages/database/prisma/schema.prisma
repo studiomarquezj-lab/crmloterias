@@ -1,0 +1,776 @@
+// ============================================================================
+// CRM Loterías (Venezuela - VES) - Esquema Principal PostgreSQL 16 (crm_db)
+// Fuente Única de Verdad: docs/05-MODELO-DE-DATOS.md
+// Etapa 1: 100% B2C (Jugadores) | Tablas B2B preparadas para Fase 3
+// ============================================================================
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ----------------------------------------------------------------------------
+// ENUMS
+// ----------------------------------------------------------------------------
+
+enum AccessScope {
+  OWN
+  TEAM
+  ALL
+}
+
+enum TeamChannelType {
+  B2C
+  B2B
+  FINANCE
+  MIXED
+}
+
+enum ContactType {
+  PLAYER_B2C
+  AGENCY_LEAD_B2B
+  AGENCY_ACTIVE_B2B
+  BOTH
+}
+
+enum ChannelType {
+  WHATSAPP
+  INSTAGRAM
+  MESSENGER
+  TELEGRAM
+  WEB
+  MANUAL
+}
+
+enum ConversationStatus {
+  OPEN
+  PENDING
+  RESOLVED
+  SNOOZED
+}
+
+enum MessageDirection {
+  INBOUND
+  OUTBOUND
+  INTERNAL_NOTE
+}
+
+enum MessageSenderType {
+  CONTACT
+  USER
+  BOT
+  SYSTEM
+}
+
+enum DeliveryStatus {
+  QUEUED
+  SENT
+  DELIVERED
+  READ
+  FAILED
+}
+
+enum PipelineCategory {
+  B2C_SALES
+  B2C_SUPPORT
+  B2B_ONBOARDING
+  B2B_SUPPORT
+  CUSTOM
+}
+
+enum OpportunityStatus {
+  OPEN
+  WON
+  LOST
+}
+
+enum ActivityType {
+  NOTE
+  CALL
+  STAGE_CHANGE
+  TASK
+  BETF4_EVENT
+  WORKFLOW
+}
+
+enum Betf4EntityType {
+  PLAYER
+  AGENCY
+}
+
+enum Betf4SyncSource {
+  API
+  MANUAL
+  MOCK
+}
+
+enum Betf4ManualActionType {
+  RECHARGE_CONFIRMED
+  PRIZE_PAYOUT_CONFIRMED
+  TICKET_ISSUE_REPORTED
+  ACCOUNT_LINKED
+  AGENCY_ACTIVATED
+  LIMIT_UPDATED
+  SUPPORT_ESCALATION
+}
+
+enum WorkflowStatus {
+  DRAFT
+  ACTIVE
+  PAUSED
+}
+
+enum WorkflowStepType {
+  SEND_MSG
+  WAIT
+  CONDITION
+  ADD_TAG
+  MOVE_STAGE
+  ASSIGN_ROUND_ROBIN
+  WEBHOOK
+  AI_AGENT
+}
+
+enum WorkflowRunStatus {
+  RUNNING
+  WAITING
+  COMPLETED
+  FAILED
+  CANCELLED
+}
+
+enum CampaignStatus {
+  DRAFT
+  SCHEDULED
+  RUNNING
+  COMPLETED
+  CANCELLED
+}
+
+enum WebhookProvider {
+  CHATWOOT
+  BETF4
+}
+
+// Fase 3 (B2B Venezuela)
+enum AgencyKycLevel {
+  LEVEL_1_INDEPENDENT
+  LEVEL_2_POINT_OF_SALE
+  LEVEL_3_FORMAL_AGENCY
+}
+
+enum AgencyOnboardingStatus {
+  LEAD
+  DOCS_PENDING
+  IN_REVIEW
+  APPROVED
+  ACTIVE
+  SUSPENDED
+  REJECTED
+}
+
+enum AgencyDocType {
+  CEDULA
+  RIF_PERSONAL
+  RIF_JURIDICO
+  ACTA_CONSTITUTIVA
+  FIRMA_PERSONAL
+  LICENCIA_IOBPAS_CONALOT
+  CARTA_AFILIACION
+  FOTO_LOCAL
+  GEORREFERENCIACION
+  OTRO
+}
+
+enum AgencyDocStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  EXPIRED
+}
+
+// ----------------------------------------------------------------------------
+// GRUPO A: IDENTIDAD, ROLES (RBAC + ABAC), EQUIPOS Y AUDITORÍA
+// ----------------------------------------------------------------------------
+
+model User {
+  id              String    @id @default(uuid()) @db.Uuid
+  email           String    @unique @db.VarChar(255)
+  passwordHash    String    @map("password_hash")
+  fullName        String    @map("full_name") @db.VarChar(160)
+  isActive        Boolean   @default(true) @map("is_active")
+  mfaEnabled      Boolean   @default(false) @map("mfa_enabled")
+  mfaSecretEnc    String?   @map("mfa_secret_enc")
+  betf4UserId     String?   @map("betf4_user_id") @db.VarChar(100)
+  chatwootAgentId Int?      @map("chatwoot_agent_id")
+  lastLoginAt     DateTime? @map("last_login_at") @db.Timestamptz
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt       DateTime  @updatedAt @map("updated_at") @db.Timestamptz
+
+  roles                 UserRole[]
+  teams                 TeamMember[]
+  refreshSessions       RefreshSession[]
+  ownedContacts         Contact[]           @relation("ContactOwner")
+  assignedConversations Conversation[]      @relation("ConversationAssignee")
+  ownedOpportunities    Opportunity[]       @relation("OpportunityOwner")
+  activities            Activity[]
+  betf4ManualActions    Betf4ManualAction[]
+  auditLogs             AuditLog[]
+
+  @@index([betf4UserId])
+  @@map("users")
+}
+
+model Role {
+  id           String      @id @default(uuid()) @db.Uuid
+  code         String      @unique @db.VarChar(60)
+  name         String      @db.VarChar(120)
+  defaultScope AccessScope @default(OWN) @map("default_scope")
+  isSystem     Boolean     @default(false) @map("is_system")
+  createdAt    DateTime    @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt    DateTime    @updatedAt @map("updated_at") @db.Timestamptz
+
+  users       UserRole[]
+  permissions RolePermission[]
+
+  @@map("roles")
+}
+
+model Permission {
+  id          String   @id @default(uuid()) @db.Uuid
+  code        String   @unique @db.VarChar(80)
+  module      String   @db.VarChar(60)
+  description String   @db.VarChar(255)
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  roles RolePermission[]
+
+  @@map("permissions")
+}
+
+model RolePermission {
+  roleId        String       @map("role_id") @db.Uuid
+  permissionId  String       @map("permission_id") @db.Uuid
+  scopeOverride AccessScope? @map("scope_override")
+
+  role       Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@id([roleId, permissionId])
+  @@map("role_permissions")
+}
+
+model UserRole {
+  userId     String   @map("user_id") @db.Uuid
+  roleId     String   @map("role_id") @db.Uuid
+  assignedAt DateTime @default(now()) @map("assigned_at") @db.Timestamptz
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role Role @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@id([userId, roleId])
+  @@map("user_roles")
+}
+
+model Team {
+  id          String          @id @default(uuid()) @db.Uuid
+  name        String          @unique @db.VarChar(120)
+  channelType TeamChannelType @default(B2C) @map("channel_type")
+  zone        String?         @db.VarChar(80)
+  createdAt   DateTime        @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt   DateTime        @updatedAt @map("updated_at") @db.Timestamptz
+
+  members       TeamMember[]
+  contacts      Contact[]
+  conversations Conversation[]
+
+  @@map("teams")
+}
+
+model TeamMember {
+  teamId   String  @map("team_id") @db.Uuid
+  userId   String  @map("user_id") @db.Uuid
+  isLeader Boolean @default(false) @map("is_leader")
+
+  team Team @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([teamId, userId])
+  @@map("team_members")
+}
+
+model RefreshSession {
+  id            String    @id @default(uuid()) @db.Uuid
+  userId        String    @map("user_id") @db.Uuid
+  tokenFamilyId String    @map("token_family_id") @db.Uuid
+  tokenHash     String    @unique @map("token_hash")
+  ipAddress     String?   @map("ip_address") @db.VarChar(64)
+  userAgent     String?   @map("user_agent") @db.VarChar(512)
+  expiresAt     DateTime  @map("expires_at") @db.Timestamptz
+  revokedAt     DateTime? @map("revoked_at") @db.Timestamptz
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, revokedAt])
+  @@index([tokenFamilyId])
+  @@map("refresh_sessions")
+}
+
+model AuditLog {
+  id             BigInt   @id @default(autoincrement())
+  actorUserId    String?  @map("actor_user_id") @db.Uuid
+  actorRole      String?  @map("actor_role") @db.VarChar(60)
+  action         String   @db.VarChar(120)
+  resourceType   String   @map("resource_type") @db.VarChar(80)
+  resourceId     String?  @map("resource_id") @db.VarChar(120)
+  ipAddress      String?  @map("ip_address") @db.VarChar(64)
+  userAgent      String?  @map("user_agent") @db.VarChar(512)
+  beforeJson     Json?    @map("before_json")
+  afterJson      Json?    @map("after_json")
+  betf4RequestId String?  @map("betf4_request_id") @db.VarChar(120)
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  actor User? @relation(fields: [actorUserId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt(sort: Desc)])
+  @@index([actorUserId, createdAt(sort: Desc)])
+  @@index([resourceType, resourceId])
+  @@map("audit_logs")
+}
+
+// ----------------------------------------------------------------------------
+// GRUPO B: CONTACTOS B2C (ETAPA 1) Y AGENCIAS B2B (PREPARADO PARA FASE 3)
+// ----------------------------------------------------------------------------
+
+model Contact {
+  id                String      @id @default(uuid()) @db.Uuid
+  contactType       ContactType @default(PLAYER_B2C) @map("contact_type")
+  fullName          String      @map("full_name") @db.VarChar(160)
+  phoneE164         String      @unique @map("phone_e164") @db.VarChar(24)
+  email             String?     @db.VarChar(255)
+  idDocType         String?     @map("id_doc_type") @db.VarChar(4) // V, E, P
+  idDocNumberEnc    String?     @map("id_doc_number_enc")
+  idDocHash         String?     @map("id_doc_hash") @db.VarChar(64)
+  chatwootContactId BigInt?     @unique @map("chatwoot_contact_id")
+  betf4PlayerId     String?     @unique @map("betf4_player_id") @db.VarChar(100)
+  ownerUserId       String?     @map("owner_user_id") @db.Uuid
+  teamId            String?     @map("team_id") @db.Uuid
+  sourceChannel     ChannelType @default(WHATSAPP) @map("source_channel")
+  optInWhatsapp     Boolean     @default(true) @map("opt_in_whatsapp")
+  doNotContact      Boolean     @default(false) @map("do_not_contact")
+  createdAt         DateTime    @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt         DateTime    @updatedAt @map("updated_at") @db.Timestamptz
+  deletedAt         DateTime?   @map("deleted_at") @db.Timestamptz
+
+  owner              User?               @relation("ContactOwner", fields: [ownerUserId], references: [id], onDelete: SetNull)
+  team               Team?               @relation(fields: [teamId], references: [id], onDelete: SetNull)
+  agency             Agency?
+  conversations      Conversation[]
+  opportunities      Opportunity[]
+  tags               ContactTag[]
+  customFieldValues  CustomFieldValue[]
+  activities         Activity[]
+  betf4Snapshots     Betf4SyncSnapshot[]
+  betf4ManualActions Betf4ManualAction[]
+  workflowRuns       WorkflowRun[]
+  campaignRecipients CampaignRecipient[]
+
+  @@index([idDocHash])
+  @@index([ownerUserId, deletedAt])
+  @@map("contacts")
+}
+
+model Agency {
+  id                   String                 @id @default(uuid()) @db.Uuid
+  primaryContactId     String                 @unique @map("primary_contact_id") @db.Uuid
+  kycLevel             AgencyKycLevel         @default(LEVEL_1_INDEPENDENT) @map("kyc_level")
+  businessName         String                 @map("business_name") @db.VarChar(180)
+  rifNumber            String?                @map("rif_number") @db.VarChar(32)
+  agencyCode           String?                @unique @map("agency_code") @db.VarChar(60)
+  betf4AgencyId        String?                @unique @map("betf4_agency_id") @db.VarChar(100)
+  onboardingStatus     AgencyOnboardingStatus @default(LEAD) @map("onboarding_status")
+  stateVe              String?                @map("state_ve") @db.VarChar(80)
+  city                 String?                @db.VarChar(80)
+  address              String?
+  geoLat               Decimal?               @map("geo_lat") @db.Decimal(10, 7)
+  geoLng               Decimal?               @map("geo_lng") @db.Decimal(10, 7)
+  commissionTier       String?                @map("commission_tier") @db.VarChar(40)
+  assignedSupervisorId String?                @map("assigned_supervisor_id") @db.Uuid
+  createdAt            DateTime               @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt            DateTime               @updatedAt @map("updated_at") @db.Timestamptz
+  deletedAt            DateTime?              @map("deleted_at") @db.Timestamptz
+
+  primaryContact     Contact             @relation(fields: [primaryContactId], references: [id], onDelete: Restrict)
+  documents          AgencyDocument[]
+  opportunities      Opportunity[]
+  betf4Snapshots     Betf4SyncSnapshot[]
+  betf4ManualActions Betf4ManualAction[]
+
+  @@index([rifNumber])
+  @@index([onboardingStatus, stateVe])
+  @@map("agencies")
+}
+
+model AgencyDocument {
+  id              String          @id @default(uuid()) @db.Uuid
+  agencyId        String          @map("agency_id") @db.Uuid
+  docType         AgencyDocType   @map("doc_type")
+  s3Key           String          @map("s3_key") @db.VarChar(512)
+  mimeType        String          @map("mime_type") @db.VarChar(100)
+  fileSizeBytes   Int             @map("file_size_bytes")
+  isRequired      Boolean         @default(true) @map("is_required")
+  status          AgencyDocStatus @default(PENDING)
+  expiresAt       DateTime?       @map("expires_at") @db.Date
+  reviewedBy      String?         @map("reviewed_by") @db.Uuid
+  reviewedAt      DateTime?       @map("reviewed_at") @db.Timestamptz
+  rejectionReason String?         @map("rejection_reason")
+  createdAt       DateTime        @default(now()) @map("created_at") @db.Timestamptz
+
+  agency Agency @relation(fields: [agencyId], references: [id], onDelete: Cascade)
+
+  @@index([agencyId, status])
+  @@index([expiresAt])
+  @@map("agency_documents")
+}
+
+model Tag {
+  id        String   @id @default(uuid()) @db.Uuid
+  name      String   @unique @db.VarChar(60)
+  color     String   @default("#3B82F6") @db.VarChar(16)
+  category  String   @default("B2C") @db.VarChar(30)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  contacts ContactTag[]
+
+  @@map("tags")
+}
+
+model ContactTag {
+  contactId String   @map("contact_id") @db.Uuid
+  tagId     String   @map("tag_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  contact Contact @relation(fields: [contactId], references: [id], onDelete: Cascade)
+  tag     Tag     @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([contactId, tagId])
+  @@map("contact_tags")
+}
+
+model CustomFieldDefinition {
+  id          String   @id @default(uuid()) @db.Uuid
+  entityType  String   @default("CONTACT") @map("entity_type") @db.VarChar(30)
+  key         String   @unique @db.VarChar(80)
+  label       String   @db.VarChar(120)
+  fieldType   String   @map("field_type") @db.VarChar(30) // TEXT, NUMBER, DATE, SELECT, BOOLEAN
+  optionsJson Json?    @map("options_json")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  values CustomFieldValue[]
+
+  @@map("custom_field_definitions")
+}
+
+model CustomFieldValue {
+  id        String   @id @default(uuid()) @db.Uuid
+  contactId String   @map("contact_id") @db.Uuid
+  fieldId   String   @map("field_id") @db.Uuid
+  valueJson Json     @map("value_json")
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  contact Contact               @relation(fields: [contactId], references: [id], onDelete: Cascade)
+  field   CustomFieldDefinition @relation(fields: [fieldId], references: [id], onDelete: Cascade)
+
+  @@unique([contactId, fieldId])
+  @@map("custom_field_values")
+}
+
+// ----------------------------------------------------------------------------
+// GRUPO C: PIPELINES KANBAN, OPORTUNIDADES Y TIMELINE
+// ----------------------------------------------------------------------------
+
+model Pipeline {
+  id        String           @id @default(uuid()) @db.Uuid
+  name      String           @unique @db.VarChar(120)
+  category  PipelineCategory @default(B2C_SALES)
+  isActive  Boolean          @default(true) @map("is_active")
+  createdAt DateTime         @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime         @updatedAt @map("updated_at") @db.Timestamptz
+
+  stages        PipelineStage[]
+  opportunities Opportunity[]
+
+  @@map("pipelines")
+}
+
+model PipelineStage {
+  id         String  @id @default(uuid()) @db.Uuid
+  pipelineId String  @map("pipeline_id") @db.Uuid
+  name       String  @db.VarChar(100)
+  position   Int
+  color      String  @default("#64748B") @db.VarChar(16)
+  slaHours   Int?    @map("sla_hours")
+  isWon      Boolean @default(false) @map("is_won")
+  isLost     Boolean @default(false) @map("is_lost")
+
+  pipeline      Pipeline      @relation(fields: [pipelineId], references: [id], onDelete: Cascade)
+  opportunities Opportunity[]
+
+  @@unique([pipelineId, position])
+  @@map("pipeline_stages")
+}
+
+model Opportunity {
+  id              String            @id @default(uuid()) @db.Uuid
+  pipelineId      String            @map("pipeline_id") @db.Uuid
+  stageId         String            @map("stage_id") @db.Uuid
+  contactId       String            @map("contact_id") @db.Uuid
+  agencyId        String?           @map("agency_id") @db.Uuid
+  title           String            @db.VarChar(180)
+  estimatedValue  Decimal           @default(0) @map("estimated_value") @db.Decimal(18, 2)
+  currency        String            @default("VES") @db.Char(3)
+  referenceUsd    Decimal?          @map("reference_usd") @db.Decimal(18, 2)
+  exchangeRateBcv Decimal?          @map("exchange_rate_bcv") @db.Decimal(12, 4)
+  status          OpportunityStatus @default(OPEN)
+  ownerUserId     String?           @map("owner_user_id") @db.Uuid
+  stageEnteredAt  DateTime          @default(now()) @map("stage_entered_at") @db.Timestamptz
+  closedAt        DateTime?         @map("closed_at") @db.Timestamptz
+  lostReason      String?           @map("lost_reason") @db.VarChar(255)
+  createdAt       DateTime          @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt       DateTime          @updatedAt @map("updated_at") @db.Timestamptz
+  deletedAt       DateTime?         @map("deleted_at") @db.Timestamptz
+
+  pipeline   Pipeline      @relation(fields: [pipelineId], references: [id], onDelete: Restrict)
+  stage      PipelineStage @relation(fields: [stageId], references: [id], onDelete: Restrict)
+  contact    Contact       @relation(fields: [contactId], references: [id], onDelete: Restrict)
+  agency     Agency?       @relation(fields: [agencyId], references: [id], onDelete: SetNull)
+  owner      User?         @relation("OpportunityOwner", fields: [ownerUserId], references: [id], onDelete: SetNull)
+  activities Activity[]
+
+  @@index([pipelineId, stageId, status])
+  @@index([contactId])
+  @@map("opportunities")
+}
+
+model Activity {
+  id            String       @id @default(uuid()) @db.Uuid
+  contactId     String       @map("contact_id") @db.Uuid
+  opportunityId String?      @map("opportunity_id") @db.Uuid
+  type          ActivityType
+  body          String
+  metadataJson  Json?        @map("metadata_json")
+  createdBy     String?      @map("created_by") @db.Uuid
+  createdAt     DateTime     @default(now()) @map("created_at") @db.Timestamptz
+
+  contact     Contact      @relation(fields: [contactId], references: [id], onDelete: Cascade)
+  opportunity Opportunity? @relation(fields: [opportunityId], references: [id], onDelete: SetNull)
+  author      User?        @relation(fields: [createdBy], references: [id], onDelete: SetNull)
+
+  @@index([contactId, createdAt(sort: Desc)])
+  @@map("activities")
+}
+
+// ----------------------------------------------------------------------------
+// GRUPO D: MENSAJERÍA OMNICANAL (ESPEJO DE CHATWOOT + IDEMPOTENCIA)
+// ----------------------------------------------------------------------------
+
+model Conversation {
+  id                     String             @id @default(uuid()) @db.Uuid
+  chatwootConversationId BigInt             @unique @map("chatwoot_conversation_id")
+  chatwootInboxId        Int                @map("chatwoot_inbox_id")
+  channel                ChannelType        @default(WHATSAPP)
+  contactId              String             @map("contact_id") @db.Uuid
+  assignedUserId         String?            @map("assigned_user_id") @db.Uuid
+  teamId                 String?            @map("team_id") @db.Uuid
+  status                 ConversationStatus @default(OPEN)
+  unreadCount            Int                @default(0) @map("unread_count")
+  lastMessageAt          DateTime?          @map("last_message_at") @db.Timestamptz
+  lastMessagePreview     String?            @map("last_message_preview") @db.VarChar(300)
+  firstResponseAt        DateTime?          @map("first_response_at") @db.Timestamptz
+  slaBreachedAt          DateTime?          @map("sla_breached_at") @db.Timestamptz
+  createdAt              DateTime           @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt              DateTime           @updatedAt @map("updated_at") @db.Timestamptz
+
+  contact      Contact   @relation(fields: [contactId], references: [id], onDelete: Restrict)
+  assignedUser User?     @relation("ConversationAssignee", fields: [assignedUserId], references: [id], onDelete: SetNull)
+  team         Team?     @relation(fields: [teamId], references: [id], onDelete: SetNull)
+  messages     Message[]
+
+  @@index([status, assignedUserId, lastMessageAt(sort: Desc)])
+  @@index([contactId])
+  @@map("conversations")
+}
+
+model Message {
+  id                String            @id @default(uuid()) @db.Uuid
+  conversationId    String            @map("conversation_id") @db.Uuid
+  chatwootMessageId BigInt?           @unique @map("chatwoot_message_id")
+  direction         MessageDirection
+  senderType        MessageSenderType @map("sender_type")
+  senderUserId      String?           @map("sender_user_id") @db.Uuid
+  content           String?
+  attachmentsJson   Json?             @map("attachments_json")
+  deliveryStatus    DeliveryStatus    @default(SENT) @map("delivery_status")
+  createdAt         DateTime          @default(now()) @map("created_at") @db.Timestamptz
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId, createdAt(sort: Desc)])
+  @@map("messages")
+}
+
+model WebhookEventProcessed {
+  provider        WebhookProvider
+  externalEventId String          @map("external_event_id") @db.VarChar(180)
+  processedAt     DateTime        @default(now()) @map("processed_at") @db.Timestamptz
+
+  @@id([provider, externalEventId])
+  @@map("webhook_events_processed")
+}
+
+// ----------------------------------------------------------------------------
+// GRUPO E: INTEGRACIÓN BETF4, SECRETOS, WORKFLOWS (GHL) Y CAMPAÑAS
+// ----------------------------------------------------------------------------
+
+model Betf4SyncSnapshot {
+  id               String          @id @default(uuid()) @db.Uuid
+  entityType       Betf4EntityType @map("entity_type")
+  externalId       String          @map("external_id") @db.VarChar(100)
+  contactId        String?         @map("contact_id") @db.Uuid
+  agencyId         String?         @map("agency_id") @db.Uuid
+  currency         String          @default("VES") @db.Char(3)
+  availableBalance Decimal?        @map("available_balance") @db.Decimal(18, 2)
+  salesToday       Decimal?        @map("sales_today") @db.Decimal(18, 2)
+  sales30d         Decimal?        @map("sales_30d") @db.Decimal(18, 2)
+  payloadJson      Json            @map("payload_json")
+  source           Betf4SyncSource @default(MANUAL)
+  syncedAt         DateTime        @default(now()) @map("synced_at") @db.Timestamptz
+
+  contact Contact? @relation(fields: [contactId], references: [id], onDelete: SetNull)
+  agency  Agency?  @relation(fields: [agencyId], references: [id], onDelete: SetNull)
+
+  @@unique([entityType, externalId])
+  @@index([contactId])
+  @@map("betf4_sync_snapshots")
+}
+
+model Betf4ManualAction {
+  id                String                @id @default(uuid()) @db.Uuid
+  contactId         String                @map("contact_id") @db.Uuid
+  agencyId          String?               @map("agency_id") @db.Uuid
+  actionType        Betf4ManualActionType @map("action_type")
+  amount            Decimal?              @db.Decimal(18, 2)
+  currency          String                @default("VES") @db.Char(3)
+  referenceCode     String?               @map("reference_code") @db.VarChar(120)
+  notes             String?
+  performedByUserId String                @map("performed_by_user_id") @db.Uuid
+  createdAt         DateTime              @default(now()) @map("created_at") @db.Timestamptz
+
+  contact     Contact @relation(fields: [contactId], references: [id], onDelete: Cascade)
+  agency      Agency? @relation(fields: [agencyId], references: [id], onDelete: SetNull)
+  performedBy User    @relation(fields: [performedByUserId], references: [id], onDelete: Restrict)
+
+  @@index([contactId, createdAt(sort: Desc)])
+  @@map("betf4_manual_actions")
+}
+
+model IntegrationSecret {
+  id             String          @id @default(uuid()) @db.Uuid
+  provider       WebhookProvider
+  keyName        String          @map("key_name") @db.VarChar(80)
+  encryptedValue String          @map("encrypted_value")
+  iv             String          @db.VarChar(64)
+  authTag        String          @map("auth_tag") @db.VarChar(64)
+  updatedBy      String?         @map("updated_by") @db.Uuid
+  updatedAt      DateTime        @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@unique([provider, keyName])
+  @@map("integration_secrets")
+}
+
+model Workflow {
+  id                String         @id @default(uuid()) @db.Uuid
+  name              String         @db.VarChar(160)
+  status            WorkflowStatus @default(DRAFT)
+  triggerType       String         @map("trigger_type") @db.VarChar(80)
+  triggerConfigJson Json           @map("trigger_config_json")
+  version           Int            @default(1)
+  createdAt         DateTime       @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt         DateTime       @updatedAt @map("updated_at") @db.Timestamptz
+  deletedAt         DateTime?      @map("deleted_at") @db.Timestamptz
+
+  steps WorkflowStep[]
+  runs  WorkflowRun[]
+
+  @@index([status, triggerType])
+  @@map("workflows")
+}
+
+model WorkflowStep {
+  id               String           @id @default(uuid()) @db.Uuid
+  workflowId       String           @map("workflow_id") @db.Uuid
+  stepOrder        Int              @map("step_order")
+  stepType         WorkflowStepType @map("step_type")
+  configJson       Json             @map("config_json")
+  nextStepId       String?          @map("next_step_id") @db.Uuid
+  branchTrueStepId String?          @map("branch_true_step_id") @db.Uuid
+  branchFalseStepId String?         @map("branch_false_step_id") @db.Uuid
+
+  workflow Workflow @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+
+  @@index([workflowId, stepOrder])
+  @@map("workflow_steps")
+}
+
+model WorkflowRun {
+  id               String            @id @default(uuid()) @db.Uuid
+  workflowId       String            @map("workflow_id") @db.Uuid
+  contactId        String            @map("contact_id") @db.Uuid
+  status           WorkflowRunStatus @default(RUNNING)
+  currentStepId    String?           @map("current_step_id") @db.Uuid
+  resumeAt         DateTime?         @map("resume_at") @db.Timestamptz
+  executionLogJson Json              @default("[]") @map("execution_log_json")
+  startedAt        DateTime          @default(now()) @map("started_at") @db.Timestamptz
+  finishedAt       DateTime?         @map("finished_at") @db.Timestamptz
+
+  workflow Workflow @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+  contact  Contact  @relation(fields: [contactId], references: [id], onDelete: Cascade)
+
+  @@index([status, resumeAt])
+  @@map("workflow_runs")
+}
+
+model Campaign {
+  id                String         @id @default(uuid()) @db.Uuid
+  name              String         @db.VarChar(160)
+  segmentFilterJson Json           @map("segment_filter_json")
+  templateName      String         @map("template_name") @db.VarChar(120)
+  status            CampaignStatus @default(DRAFT)
+  scheduledAt       DateTime?      @map("scheduled_at") @db.Timestamptz
+  createdAt         DateTime       @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt         DateTime       @updatedAt @map("updated_at") @db.Timestamptz
+
+  recipients CampaignRecipient[]
+
+  @@map("campaigns")
+}
+
+model CampaignRecipient {
+  id          String         @id @default(uuid()) @db.Uuid
+  campaignId  String         @map("campaign_id") @db.Uuid
+  contactId   String         @map("contact_id") @db.Uuid
+  status      DeliveryStatus @default(QUEUED)
+  sentAt      DateTime?      @map("sent_at") @db.Timestamptz
+  errorReason String?        @map("error_reason")
+
+  campaign Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  contact  Contact  @relation(fields: [contactId], references: [id], onDelete: Cascade)
+
+  @@unique([campaignId, contactId])
+  @@map("campaign_recipients")
+}

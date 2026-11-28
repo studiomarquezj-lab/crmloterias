@@ -1,0 +1,179 @@
+name: crm-loterias-contabo
+
+# ==============================================================================
+# Stack Definitivo para VPS Contabo (Chatwoot + n8n + Redis + MinIO)
+# - Chatwoot (Inbox Omnicanal + App Móvil) -> 127.0.0.1:3001
+# - n8n (Motor Visual de Automatizaciones) -> 127.0.0.1:5678
+# - Redis 7 (DB 0 CRM/Puente, DB 1 Chatwoot)
+# - MinIO (S3 privado para comprobantes Pago Móvil y adjuntos)
+# - Base de datos principal CRM + Auditoría: Neon PostgreSQL 16 (DATABASE_URL)
+# ==============================================================================
+
+networks:
+  crm_private_net:
+    driver: bridge
+
+volumes:
+  pg_chatwoot_data:
+  pg_n8n_data:
+  redis_data:
+  minio_data:
+  chatwoot_storage:
+  n8n_data:
+
+services:
+  # ----------------------------------------------------------------------------
+  # 1. Redis 7 (Colas BullMQ, Caché Betf4 y Chatwoot)
+  # ----------------------------------------------------------------------------
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: >
+      redis-server
+      --appendonly yes
+      --requirepass ${REDIS_PASSWORD:-CHANGE_ME_STRONG_REDIS_PASSWORD}
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD:-CHANGE_ME_STRONG_REDIS_PASSWORD}", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - crm_private_net
+
+  # ----------------------------------------------------------------------------
+  # 2. MinIO (S3 Privado - Comprobantes Pago Móvil y adjuntos)
+  # ----------------------------------------------------------------------------
+  minio:
+    image: minio/minio:latest
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${S3_ACCESS_KEY:-CHANGE_ME_MINIO_ACCESS_KEY}
+      MINIO_ROOT_PASSWORD: ${S3_SECRET_KEY:-CHANGE_ME_MINIO_SECRET_KEY}
+    ports:
+      - "127.0.0.1:9000:9000"
+      - "127.0.0.1:9001:9001"
+    volumes:
+      - minio_data:/data
+    networks:
+      - crm_private_net
+
+  # ----------------------------------------------------------------------------
+  # 3. Chatwoot (Inbox Omnicanal) + PostgreSQL aislado
+  # ----------------------------------------------------------------------------
+  postgres-chatwoot:
+    image: pgvector/pgvector:pg16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_CHATWOOT_USER:-chatwoot_user}
+      POSTGRES_PASSWORD: ${POSTGRES_CHATWOOT_PASSWORD:-CHANGE_ME_STRONG_CW_DB_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_CHATWOOT_DB:-chatwoot_db}
+    volumes:
+      - pg_chatwoot_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_CHATWOOT_USER:-chatwoot_user} -d ${POSTGRES_CHATWOOT_DB:-chatwoot_db}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - crm_private_net
+
+  chatwoot-web:
+    image: chatwoot/chatwoot:latest
+    restart: unless-stopped
+    depends_on:
+      postgres-chatwoot:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      RAILS_ENV: production
+      SECRET_KEY_BASE: ${CHATWOOT_SECRET_KEY_BASE:-CHANGE_ME_CHATWOOT_SECRET_KEY_BASE_64_HEX}
+      FRONTEND_URL: ${CHATWOOT_BASE_URL:-http://localhost:3001}
+      POSTGRES_HOST: postgres-chatwoot
+      POSTGRES_PORT: 5432
+      POSTGRES_USERNAME: ${POSTGRES_CHATWOOT_USER:-chatwoot_user}
+      POSTGRES_PASSWORD: ${POSTGRES_CHATWOOT_PASSWORD:-CHANGE_ME_STRONG_CW_DB_PASSWORD}
+      POSTGRES_DATABASE: ${POSTGRES_CHATWOOT_DB:-chatwoot_db}
+      REDIS_URL: redis://:${REDIS_PASSWORD:-CHANGE_ME_STRONG_REDIS_PASSWORD}@redis:6379/1
+      ACTIVE_STORAGE_SERVICE: local
+      ENABLE_ACCOUNT_SIGNUP: "false"
+    ports:
+      - "127.0.0.1:3001:3000"
+    volumes:
+      - chatwoot_storage:/app/storage
+    entrypoint: docker/entrypoints/rails.sh
+    command: ["bundle", "exec", "rails", "s", "-p", "3000", "-b", "0.0.0.0"]
+    networks:
+      - crm_private_net
+
+  chatwoot-worker:
+    image: chatwoot/chatwoot:latest
+    restart: unless-stopped
+    depends_on:
+      postgres-chatwoot:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      RAILS_ENV: production
+      SECRET_KEY_BASE: ${CHATWOOT_SECRET_KEY_BASE:-CHANGE_ME_CHATWOOT_SECRET_KEY_BASE_64_HEX}
+      FRONTEND_URL: ${CHATWOOT_BASE_URL:-http://localhost:3001}
+      POSTGRES_HOST: postgres-chatwoot
+      POSTGRES_PORT: 5432
+      POSTGRES_USERNAME: ${POSTGRES_CHATWOOT_USER:-chatwoot_user}
+      POSTGRES_PASSWORD: ${POSTGRES_CHATWOOT_PASSWORD:-CHANGE_ME_STRONG_CW_DB_PASSWORD}
+      POSTGRES_DATABASE: ${POSTGRES_CHATWOOT_DB:-chatwoot_db}
+      REDIS_URL: redis://:${REDIS_PASSWORD:-CHANGE_ME_STRONG_REDIS_PASSWORD}@redis:6379/1
+      ACTIVE_STORAGE_SERVICE: local
+    volumes:
+      - chatwoot_storage:/app/storage
+    command: ["bundle", "exec", "sidekiq", "-C", "config/sidekiq.yml"]
+    networks:
+      - crm_private_net
+
+  # ----------------------------------------------------------------------------
+  # 4. n8n (Motor Visual de Automatizaciones y Campañas)
+  # ----------------------------------------------------------------------------
+  postgres-n8n:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_N8N_USER:-n8n_user}
+      POSTGRES_PASSWORD: ${POSTGRES_N8N_PASSWORD:-CHANGE_ME_STRONG_N8N_DB_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_N8N_DB:-n8n_db}
+    volumes:
+      - pg_n8n_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_N8N_USER:-n8n_user} -d ${POSTGRES_N8N_DB:-n8n_db}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - crm_private_net
+
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:latest
+    restart: unless-stopped
+    depends_on:
+      postgres-n8n:
+        condition: service_healthy
+    environment:
+      DB_TYPE: postgresdb
+      DB_POSTGRESDB_HOST: postgres-n8n
+      DB_POSTGRESDB_PORT: 5432
+      DB_POSTGRESDB_DATABASE: ${POSTGRES_N8N_DB:-n8n_db}
+      DB_POSTGRESDB_USER: ${POSTGRES_N8N_USER:-n8n_user}
+      DB_POSTGRESDB_PASSWORD: ${POSTGRES_N8N_PASSWORD:-CHANGE_ME_STRONG_N8N_DB_PASSWORD}
+      N8N_ENCRYPTION_KEY: ${N8N_ENCRYPTION_KEY:-CHANGE_ME_N8N_ENCRYPTION_KEY_32_CHARS}
+      GENERIC_TIMEZONE: America/Caracas
+      TZ: America/Caracas
+      WEBHOOK_URL: ${N8N_WEBHOOK_URL:-http://localhost:5678/}
+    ports:
+      - "127.0.0.1:5678:5678"
+    volumes:
+      - n8n_data:/home/node/.n8n
+    networks:
+      - crm_private_net
