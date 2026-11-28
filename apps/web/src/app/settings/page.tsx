@@ -138,10 +138,10 @@ export default function SettingsPage() {
   return (
     <AppShell>
       <div className="mx-auto max-w-6xl space-y-6 p-6">
-        <header className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <header className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-betf4-border bg-white p-5 shadow-sm">
           <div>
-            <h1 className="flex items-center gap-2 text-xl font-bold text-slate-900">
-              <Settings className="h-5 w-5 text-emerald-600" />
+            <h1 className="flex items-center gap-2 text-xl font-bold text-betf4-navy">
+              <Settings className="h-5 w-5 text-betf4-blue" />
               Configuración Financiera, Equipo y Auditoría
             </h1>
             <p className="mt-1 text-xs text-slate-500">
@@ -163,7 +163,7 @@ export default function SettingsPage() {
                   type="button"
                   onClick={() => setTab(t.id)}
                   className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition ${
-                    tab === t.id ? 'bg-white text-emerald-700 shadow-sm' : 'text-slate-600'
+                    tab === t.id ? 'bg-white text-betf4-blue shadow-sm' : 'text-slate-600'
                   }`}
                 >
                   <Icon className="h-3.5 w-3.5" />
@@ -175,7 +175,7 @@ export default function SettingsPage() {
         </header>
 
         {feedback && (
-          <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-semibold text-emerald-800">
+          <div className="rounded-xl border border-betf4-border bg-betf4-surfaceAlt px-4 py-3 text-xs font-semibold text-betf4-navy">
             {feedback}
           </div>
         )}
@@ -187,8 +187,8 @@ export default function SettingsPage() {
 
         {tab === 'FINANCE' && (
           <form onSubmit={(e) => void handleSaveFinance(e)} className="space-y-6">
-            <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-              <h2 className="text-sm font-bold text-slate-900">Tasas de Cambio del Día (hacia VES)</h2>
+            <section className="rounded-2xl border border-betf4-border bg-white p-5 shadow-sm">
+              <h2 className="text-sm font-bold text-betf4-navy">Tasas de Cambio del Día (hacia VES)</h2>
               <div className="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-3">
                 <div>
                   <label className="mb-1 block text-xs font-semibold text-slate-600">1 USD en Bs. (VES)</label>
@@ -198,7 +198,7 @@ export default function SettingsPage() {
                     required
                     value={rates.USD}
                     onChange={(e) => setRates({ ...rates, USD: e.target.value })}
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-bold text-slate-900"
+                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-bold text-betf4-navy"
                   />
                 </div>
                 <div>
@@ -209,7 +209,7 @@ export default function SettingsPage() {
                     required
                     value={rates.COP}
                     onChange={(e) => setRates({ ...rates, COP: e.target.value })}
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-bold text-slate-900"
+                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-bold text-betf4-navy"
                   />
                 </div>
                 <div>
@@ -220,15 +220,15 @@ export default function SettingsPage() {
                     required
                     value={rates.BRL}
                     onChange={(e) => setRates({ ...rates, BRL: e.target.value })}
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-bold text-slate-900"
+                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-bold text-betf4-navy"
                   />
                 </div>
               </div>
             </section>
 
-            <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <section className="rounded-2xl border border-betf4-border bg-white p-5 shadow-sm">
               <div className="flex items-center justify-between">
-                <h2 className="text-sm font-bold text-slate-900">
+                <h2 className="text-sm font-bold text-betf4-navy">
                   Cuentas Receptoras Oficiales (visibles en el botón &quot;Dónde Pagar&quot; del Chat)
                 </h2>
                 <button
@@ -245,7 +245,7 @@ export default function SettingsPage() {
                       },
                     ])
                   }
-                  className="inline-flex items-center gap-1 rounded-lg border border-emerald-300 bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-800 hover:bg-emerald-100"
+                  className="inline-flex items-center gap-1 rounded-lg border border-emerald-300 bg-betf4-surfaceAlt px-2.5 py-1 text-xs font-bold text-betf4-navy hover:bg-betf4-surfaceAlt"
                 >
                   <Plus className="h-3.5 w-3.5" />
                   Agregar cuenta
@@ -255,7 +255,7 @@ export default function SettingsPage() {
                 {accounts.map((acc, idx) => (
                   <div
                     key={acc.id}
-                    className="grid grid-cols-1 gap-2 rounded-xl border border-slate-200 bg-slate-50 p-3 md:grid-cols-4"
+                    className="grid grid-cols-1 gap-2 rounded-xl border border-betf4-border bg-slate-50 p-3 md:grid-cols-4"
                   >
                     <input
                       type="text"
@@ -309,7 +309,7 @@ export default function SettingsPage() {
               </div>
               <button
                 type="submit"
-                className="mt-4 inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-xs font-bold text-white hover:bg-emerald-700"
+                className="mt-4 inline-flex items-center gap-2 rounded-xl bg-betf4-blue px-5 py-2.5 text-xs font-bold text-white hover:bg-betf4-blueDark"
               >
                 <Save className="h-4 w-4" />
                 Guardar Tasas y Cuentas Oficiales
@@ -322,10 +322,10 @@ export default function SettingsPage() {
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
             <form
               onSubmit={(e) => void handleCreateUser(e)}
-              className="space-y-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
+              className="space-y-3 rounded-2xl border border-betf4-border bg-white p-5 shadow-sm"
             >
-              <h2 className="flex items-center gap-2 text-sm font-bold text-slate-900">
-                <UserPlus className="h-4 w-4 text-emerald-600" />
+              <h2 className="flex items-center gap-2 text-sm font-bold text-betf4-navy">
+                <UserPlus className="h-4 w-4 text-betf4-blue" />
                 Nuevo Integrante del Equipo
               </h2>
               <input
@@ -366,26 +366,26 @@ export default function SettingsPage() {
               </select>
               <button
                 type="submit"
-                className="w-full rounded-lg bg-emerald-600 py-2 text-xs font-bold text-white hover:bg-emerald-700"
+                className="w-full rounded-lg bg-betf4-blue py-2 text-xs font-bold text-white hover:bg-betf4-blueDark"
               >
                 Crear Usuario
               </button>
             </form>
 
-            <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm lg:col-span-2">
-              <h2 className="text-sm font-bold text-slate-900">Usuarios Activos ({users.length})</h2>
+            <section className="rounded-2xl border border-betf4-border bg-white p-5 shadow-sm lg:col-span-2">
+              <h2 className="text-sm font-bold text-betf4-navy">Usuarios Activos ({users.length})</h2>
               <div className="mt-3 divide-y divide-slate-100">
                 {users.map((u) => (
                   <div key={u.id} className="flex items-center justify-between py-3 text-xs">
                     <div>
-                      <div className="font-bold text-slate-900">{u.fullName}</div>
+                      <div className="font-bold text-betf4-navy">{u.fullName}</div>
                       <div className="text-slate-500">{u.email}</div>
                     </div>
                     <div className="flex flex-wrap gap-1">
                       {u.roles.map((r) => (
                         <span
                           key={r.code}
-                          className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[10px] font-bold text-emerald-800"
+                          className="rounded-full bg-betf4-surfaceAlt px-2.5 py-0.5 text-[10px] font-bold text-betf4-navy"
                         >
                           {r.name}
                         </span>
@@ -399,13 +399,13 @@ export default function SettingsPage() {
         )}
 
         {tab === 'AUDIT' && (
-          <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-            <h2 className="text-sm font-bold text-slate-900">
+          <section className="rounded-2xl border border-betf4-border bg-white p-5 shadow-sm">
+            <h2 className="text-sm font-bold text-betf4-navy">
               Bitácora Inmutable de Auditoría (Últimos {auditLogs.length} eventos)
             </h2>
             <div className="mt-3 overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="border-b border-slate-200 text-[11px] uppercase text-slate-500">
+                <thead className="border-b border-betf4-border text-[11px] uppercase text-slate-500">
                   <tr>
                     <th className="py-2 pr-3">Fecha</th>
                     <th className="py-2 pr-3">Responsable</th>
@@ -420,7 +420,7 @@ export default function SettingsPage() {
                         {new Date(l.createdAt).toLocaleString('es-VE')}
                       </td>
                       <td className="py-2 pr-3 font-semibold text-slate-800">{l.actorName}</td>
-                      <td className="py-2 pr-3 font-mono text-[11px] text-emerald-700">{l.action}</td>
+                      <td className="py-2 pr-3 font-mono text-[11px] text-betf4-blue">{l.action}</td>
                       <td className="py-2 text-slate-600">
                         {l.entityType} {l.entityId ? `(${l.entityId.slice(0, 12)})` : ''}
                       </td>

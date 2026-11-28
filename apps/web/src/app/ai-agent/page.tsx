@@ -117,11 +117,11 @@ export default function AiAgentPage() {
     <AppShell>
       <div className="flex-1 overflow-y-auto p-6 lg:p-8">
         <header className="mb-6">
-          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-emerald-700">
+          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-betf4-blue">
             <Bot className="h-4 w-4" />
             Atención Omnicanal 24/7
           </div>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900">
+          <h1 className="mt-1 text-2xl font-bold tracking-tight text-betf4-navy">
             Agente IA, Entrenamiento y Base RAG
           </h1>
           <p className="mt-0.5 text-sm text-slate-500">
@@ -135,12 +135,12 @@ export default function AiAgentPage() {
             {config && (
               <form
                 onSubmit={(e) => void handleSaveConfig(e)}
-                className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
+                className="space-y-4 rounded-2xl border border-betf4-border bg-white p-5 shadow-sm"
               >
                 <div className="flex items-center justify-between">
-                  <h2 className="text-sm font-bold text-slate-900">Modo y Personalidad del Agente</h2>
+                  <h2 className="text-sm font-bold text-betf4-navy">Modo y Personalidad del Agente</h2>
                   {savedNotice && (
-                    <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
+                    <span className="rounded-full bg-betf4-surfaceAlt px-3 py-1 text-xs font-semibold text-betf4-blue">
                       {savedNotice}
                     </span>
                   )}
@@ -160,11 +160,11 @@ export default function AiAgentPage() {
                       onClick={() => setConfig({ ...config, mode: m.id })}
                       className={`rounded-xl border p-3 text-left transition ${
                         config.mode === m.id
-                          ? 'border-emerald-500 bg-emerald-50 ring-1 ring-emerald-500'
-                          : 'border-slate-200 bg-slate-50 hover:bg-white'
+                          ? 'border-betf4-blue bg-betf4-surfaceAlt ring-1 ring-emerald-500'
+                          : 'border-betf4-border bg-slate-50 hover:bg-white'
                       }`}
                     >
-                      <div className="text-xs font-bold text-slate-900">{m.title}</div>
+                      <div className="text-xs font-bold text-betf4-navy">{m.title}</div>
                       <div className="mt-0.5 text-[11px] text-slate-500">{m.desc}</div>
                     </button>
                   ))}
@@ -179,7 +179,7 @@ export default function AiAgentPage() {
                       type="text"
                       value={config.agentName}
                       onChange={(e) => setConfig({ ...config, agentName: e.target.value })}
-                      className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900 outline-none focus:border-emerald-500"
+                      className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-betf4-navy outline-none focus:border-betf4-blue"
                     />
                   </div>
                   <div>
@@ -204,7 +204,7 @@ export default function AiAgentPage() {
                                     : 'local-nlu';
                         setConfig({ ...config, modelProvider: prov, modelName: defaultModel });
                       }}
-                      className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none"
+                      className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-betf4-navy outline-none"
                     >
                       <option value="GEMINI">Google Gemini</option>
                       <option value="OPENAI">OpenAI (GPT)</option>
@@ -226,14 +226,14 @@ export default function AiAgentPage() {
                       value={config.modelName}
                       onChange={(e) => setConfig({ ...config, modelName: e.target.value })}
                       placeholder="Ej: gpt-4o-mini, deepseek-chat, grok-3-mini, gemini-2.5-flash"
-                      className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900 outline-none focus:border-emerald-500"
+                      className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-betf4-navy outline-none focus:border-betf4-blue"
                     />
                   </div>
                   <div>
                     <label className="mb-1 flex items-center justify-between text-xs font-semibold text-slate-700">
                       <span>API Key (cifrada AES-256 en Neon)</span>
                       {config.hasApiKey && (
-                        <span className="text-[10px] font-bold text-emerald-700">✅ Configurada</span>
+                        <span className="text-[10px] font-bold text-betf4-blue">✅ Configurada</span>
                       )}
                     </label>
                     <input
@@ -241,7 +241,7 @@ export default function AiAgentPage() {
                       value={apiKeyInput}
                       onChange={(e) => setApiKeyInput(e.target.value)}
                       placeholder={config.hasApiKey ? '•••••••• (dejar vacío para mantener)' : 'Pega tu API Key aquí'}
-                      className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900 outline-none focus:border-emerald-500"
+                      className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-betf4-navy outline-none focus:border-betf4-blue"
                     />
                   </div>
                 </div>
@@ -256,7 +256,7 @@ export default function AiAgentPage() {
                       value={config.customBaseUrl ?? ''}
                       onChange={(e) => setConfig({ ...config, customBaseUrl: e.target.value })}
                       placeholder="https://openrouter.ai/api/v1/chat/completions"
-                      className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900 outline-none focus:border-emerald-500"
+                      className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-betf4-navy outline-none focus:border-betf4-blue"
                     />
                   </div>
                 )}
@@ -269,7 +269,7 @@ export default function AiAgentPage() {
                     rows={4}
                     value={config.systemPrompt}
                     onChange={(e) => setConfig({ ...config, systemPrompt: e.target.value })}
-                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900 outline-none focus:border-emerald-500"
+                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-betf4-navy outline-none focus:border-betf4-blue"
                   />
                 </div>
 
@@ -287,7 +287,7 @@ export default function AiAgentPage() {
 
                 <button
                   type="submit"
-                  className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-emerald-700"
+                  className="inline-flex items-center gap-2 rounded-xl bg-betf4-blue px-4 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-betf4-blueDark"
                 >
                   <Save className="h-4 w-4" />
                   Guardar configuración IA
@@ -296,10 +296,10 @@ export default function AiAgentPage() {
             )}
 
             {/* Base de Conocimiento (RAG) */}
-            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <div className="rounded-2xl border border-betf4-border bg-white p-5 shadow-sm">
               <div className="mb-4 flex items-center gap-2">
-                <BookOpen className="h-4 w-4 text-emerald-600" />
-                <h2 className="text-sm font-bold text-slate-900">
+                <BookOpen className="h-4 w-4 text-betf4-blue" />
+                <h2 className="text-sm font-bold text-betf4-navy">
                   Base de Conocimiento (RAG) — {docs.length} documentos activos
                 </h2>
               </div>
@@ -312,12 +312,12 @@ export default function AiAgentPage() {
                     placeholder="Título (ej. Datos Pago Móvil Oficial)"
                     value={docTitle}
                     onChange={(e) => setDocTitle(e.target.value)}
-                    className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 outline-none sm:col-span-2"
+                    className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-betf4-navy outline-none sm:col-span-2"
                   />
                   <select
                     value={docCategory}
                     onChange={(e) => setDocCategory(e.target.value as RagDocument['category'])}
-                    className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900"
+                    className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-betf4-navy"
                   >
                     <option value="LOTTERIES">Loterías y Premios</option>
                     <option value="PAYMENTS">Datos de Pago</option>
@@ -331,7 +331,7 @@ export default function AiAgentPage() {
                   placeholder="Escribe aquí el texto exacto que el Agente IA debe conocer y usar al responder..."
                   value={docContent}
                   onChange={(e) => setDocContent(e.target.value)}
-                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 outline-none"
+                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-betf4-navy outline-none"
                 />
                 <button
                   type="submit"
@@ -346,12 +346,12 @@ export default function AiAgentPage() {
                 {docs.map((doc) => (
                   <div
                     key={doc.id}
-                    className="flex items-start justify-between gap-3 rounded-xl border border-slate-200 p-3.5"
+                    className="flex items-start justify-between gap-3 rounded-xl border border-betf4-border p-3.5"
                   >
                     <div className="min-w-0">
                       <div className="flex items-center gap-2">
-                        <span className="text-xs font-bold text-slate-900">{doc.title}</span>
-                        <span className="rounded bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700">
+                        <span className="text-xs font-bold text-betf4-navy">{doc.title}</span>
+                        <span className="rounded bg-betf4-surfaceAlt px-2 py-0.5 text-[10px] font-bold text-betf4-blue">
                           {doc.category}
                         </span>
                       </div>
@@ -371,10 +371,10 @@ export default function AiAgentPage() {
           </div>
 
           {/* Columna 3: Simulador de Entrenamiento en Vivo */}
-          <div className="flex flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div className="flex flex-col rounded-2xl border border-betf4-border bg-white p-5 shadow-sm">
             <div className="mb-3 flex items-center gap-2">
-              <Sparkles className="h-4 w-4 text-emerald-600" />
-              <h2 className="text-sm font-bold text-slate-900">Simulador de Pruebas en Vivo</h2>
+              <Sparkles className="h-4 w-4 text-betf4-blue" />
+              <h2 className="text-sm font-bold text-betf4-navy">Simulador de Pruebas en Vivo</h2>
             </div>
             <p className="mb-4 text-xs text-slate-500">
               Prueba cómo entiende jugadas naturales y responde usando tu RAG antes de atender clientes reales.
@@ -386,12 +386,12 @@ export default function AiAgentPage() {
                 value={simInput}
                 onChange={(e) => setSimInput(e.target.value)}
                 placeholder="Ej: dame 5 dolares al jaguar y al comodin a las 11 en zoologico"
-                className="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs text-slate-900 outline-none focus:border-emerald-500 focus:bg-white"
+                className="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs text-betf4-navy outline-none focus:border-betf4-blue focus:bg-white"
               />
               <button
                 type="submit"
                 disabled={simLoading}
-                className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-emerald-600 py-2.5 text-xs font-bold text-white hover:bg-emerald-700"
+                className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-betf4-blue py-2.5 text-xs font-bold text-white hover:bg-betf4-blueDark"
               >
                 <Send className="h-3.5 w-3.5" />
                 {simLoading ? 'Pensando...' : 'Probar Agente IA'}
@@ -399,17 +399,17 @@ export default function AiAgentPage() {
             </form>
 
             {simResult && (
-              <div className="mt-4 space-y-3 border-t border-slate-200 pt-4">
+              <div className="mt-4 space-y-3 border-t border-betf4-border pt-4">
                 {simResult.detectedPlay && (
-                  <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs">
+                  <div className="rounded-xl border border-betf4-border bg-betf4-surfaceAlt p-3 text-xs">
                     <div className="font-bold text-emerald-900">✨ Jugada detectada automáticamente</div>
-                    <div className="mt-1 font-medium text-emerald-800">
+                    <div className="mt-1 font-medium text-betf4-navy">
                       {simResult.detectedPlay.summary}
                     </div>
                   </div>
                 )}
 
-                <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs">
+                <div className="rounded-xl border border-betf4-border bg-slate-50 p-3 text-xs">
                   <div className="mb-1 text-[10px] font-bold uppercase text-slate-400">
                     Respuesta del Agente IA
                   </div>

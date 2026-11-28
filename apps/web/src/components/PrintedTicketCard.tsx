@@ -2,6 +2,7 @@
 
 import { Printer } from 'lucide-react';
 import { formatMoney } from '../lib/currency';
+import { Betf4Ribbon } from './Betf4Ribbon';
 
 export interface PrintedTicketProps {
   ticketCode: string;
@@ -19,7 +20,6 @@ export interface PrintedTicketProps {
 }
 
 function BarcodeSvg({ code }: { code: string }) {
-  // Código de barras visual determinístico basado en el serial del ticket
   const bars: Array<{ x: number; w: number }> = [];
   let cursor = 4;
   for (let i = 0; i < code.length; i++) {
@@ -35,45 +35,49 @@ function BarcodeSvg({ code }: { code: string }) {
   return (
     <svg viewBox={`0 0 ${width} 34`} className="mx-auto h-9 w-full max-w-[210px]" aria-hidden="true">
       {bars.map((b, idx) => (
-        <rect key={idx} x={b.x} y={2} width={b.w} height={30} fill="#0f172a" />
+        <rect key={idx} x={b.x} y={2} width={b.w} height={30} fill="#071B31" />
       ))}
     </svg>
   );
 }
 
 /**
- * Ticket térmico impreso oficial de agencia de loterías.
+ * Ticket térmico impreso oficial Betf4.
  */
 export function PrintedTicketCard(props: PrintedTicketProps) {
   const statusBadge =
     props.status === 'SOLICITUD'
-      ? { label: 'SOLICITUD · PEND. PAGO', cls: 'bg-amber-100 text-amber-900' }
+      ? { label: 'SOLICITUD · PEND. PAGO', cls: 'bg-betf4-yellow text-betf4-navy' }
       : props.status === 'COBRADO' || props.status === 'PREMIADO'
-        ? { label: '🏆 COBRADO / PREMIADO', cls: 'bg-indigo-100 text-indigo-900' }
-        : { label: '✅ PAGADO · ACTIVO', cls: 'bg-emerald-100 text-emerald-900' };
+        ? { label: '🏆 COBRADO / PREMIADO', cls: 'bg-betf4-blue text-white' }
+        : { label: '✅ PAGADO · ACTIVO', cls: 'bg-betf4-green text-white' };
 
   return (
-    <article className="relative overflow-hidden rounded-lg border border-slate-300 bg-white font-mono text-slate-900 shadow-md">
-      {/* Franja superior tipo papel térmico perforado */}
-      <div className="h-1.5 w-full bg-[repeating-linear-gradient(90deg,#0f172a_0,#0f172a_6px,transparent_6px,transparent_12px)] opacity-20" />
+    <article className="relative overflow-hidden rounded-xl border border-betf4-border bg-white font-mono text-betf4-navy shadow-betf4">
+      <Betf4Ribbon heightClass="h-1.5" />
 
       <div className="p-4">
-        <div className="border-b border-dashed border-slate-300 pb-2.5 text-center">
-          <div className="text-[10px] font-bold tracking-[0.2em] text-slate-500">
+        <div className="border-b border-dashed border-betf4-border pb-2.5 text-center">
+          <img
+            src="/betf4-logo.svg"
+            alt="BETF4"
+            className="mx-auto mb-1.5 h-7 w-auto object-contain"
+          />
+          <div className="text-[10px] font-bold tracking-[0.18em] text-betf4-blue">
             TAQUILLA OFICIAL AUTORIZADA
           </div>
-          <div className="mt-0.5 text-sm font-black uppercase tracking-tight text-slate-950">
+          <div className="mt-0.5 text-sm font-black uppercase tracking-tight text-betf4-navy">
             {props.lotteryName}
           </div>
-          <div className="mt-1 flex flex-wrap items-center justify-center gap-2 text-[11px]">
-            <span className="font-bold text-slate-800">#{props.ticketCode}</span>
-            <span className={`rounded px-1.5 py-0.5 text-[9px] font-bold uppercase ${statusBadge.cls}`}>
+          <div className="mt-1.5 flex flex-wrap items-center justify-center gap-2 text-[11px]">
+            <span className="font-bold text-betf4-navy">#{props.ticketCode}</span>
+            <span className={`rounded-full px-2 py-0.5 text-[9px] font-extrabold uppercase ${statusBadge.cls}`}>
               {statusBadge.label}
             </span>
           </div>
         </div>
 
-        <div className="space-y-1 border-b border-dashed border-slate-300 py-2.5 text-[11px]">
+        <div className="space-y-1 border-b border-dashed border-betf4-border py-2.5 text-[11px]">
           <div className="flex justify-between">
             <span className="text-slate-500">FECHA:</span>
             <span className="font-semibold">
@@ -104,48 +108,45 @@ export function PrintedTicketCard(props: PrintedTicketProps) {
           )}
         </div>
 
-        {/* Detalle de la jugada */}
-        <div className="border-b border-dashed border-slate-300 py-2.5">
+        <div className="border-b border-dashed border-betf4-border py-2.5">
           <div className="mb-1 flex justify-between text-[10px] font-bold uppercase text-slate-500">
             <span>JUGADA / NÚMEROS</span>
             <span>IMPORTE</span>
           </div>
           <div className="flex items-start justify-between gap-2 text-xs">
-            <span className="font-black tracking-wide text-slate-950">{props.numbers}</span>
-            <span className="shrink-0 font-black text-emerald-800">
+            <span className="font-black tracking-wide text-betf4-navy">{props.numbers}</span>
+            <span className="shrink-0 font-black text-betf4-green">
               {formatMoney(props.amount, props.currency)}
             </span>
           </div>
         </div>
 
-        {/* Totales y pago */}
-        <div className="space-y-1 border-b border-dashed border-slate-300 py-2.5 text-[11px]">
-          <div className="flex justify-between text-xs font-black">
-            <span>TOTAL PAGADO:</span>
+        <div className="space-y-1 border-b border-dashed border-betf4-border py-2.5 text-[11px]">
+          <div className="flex justify-between text-xs font-black text-betf4-navy">
+            <span>TOTAL:</span>
             <span>{formatMoney(props.amount, props.currency)}</span>
           </div>
           <div className="flex justify-between text-[10px] text-slate-500">
             <span>MEDIO DE PAGO:</span>
-            <span className="font-semibold text-slate-700">{props.paymentMethod ?? 'PAGO_MOVIL'}</span>
+            <span className="font-semibold text-betf4-navy">{props.paymentMethod ?? 'PAGO_MOVIL'}</span>
           </div>
           {props.paymentReference && (
             <div className="flex justify-between text-[10px] text-slate-500">
               <span>REF. PAGO:</span>
-              <span className="font-semibold text-slate-700">{props.paymentReference}</span>
+              <span className="font-semibold text-betf4-navy">{props.paymentReference}</span>
             </div>
           )}
         </div>
 
-        {/* Código de barras + Imprimir */}
         <div className="pt-3 text-center">
           <BarcodeSvg code={props.ticketCode} />
-          <div className="mt-1 text-[9px] tracking-[0.25em] text-slate-500">
+          <div className="mt-1 text-[9px] font-bold tracking-[0.22em] text-slate-500">
             {props.ticketCode} · VERIFICADO BETF4
           </div>
           <button
             type="button"
             onClick={() => window.print()}
-            className="mt-2.5 inline-flex items-center gap-1 rounded border border-slate-300 bg-slate-50 px-2.5 py-1 font-sans text-[11px] font-semibold text-slate-700 transition hover:bg-slate-100 print:hidden"
+            className="mt-2.5 inline-flex items-center gap-1 rounded-lg border border-betf4-border bg-betf4-surface px-3 py-1 font-sans text-[11px] font-bold text-betf4-blue transition hover:bg-betf4-surfaceAlt print:hidden"
           >
             <Printer className="h-3 w-3" />
             Imprimir / Guardar PDF
@@ -153,8 +154,7 @@ export function PrintedTicketCard(props: PrintedTicketProps) {
         </div>
       </div>
 
-      {/* Borde inferior perforado */}
-      <div className="h-1.5 w-full bg-[repeating-linear-gradient(90deg,#0f172a_0,#0f172a_6px,transparent_6px,transparent_12px)] opacity-20" />
+      <div className="h-1.5 w-full bg-[repeating-linear-gradient(90deg,#071B31_0,#071B31_6px,transparent_6px,transparent_12px)] opacity-15" />
     </article>
   );
 }

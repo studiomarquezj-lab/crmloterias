@@ -2,11 +2,38 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --betf4-blue: #0017cb;
+  --betf4-blue-dark: #0102a6;
+  --betf4-navy: #071b31;
+  --betf4-green: #007a14;
+  --betf4-green-bright: #00a96e;
+  --betf4-yellow: #ffd51e;
+  --betf4-surface: #f3f7fc;
+  --betf4-border: #e3ecf7;
+}
+
 @layer base {
   html,
   body {
-    @apply bg-slate-50 text-slate-900 antialiased selection:bg-indigo-100 selection:text-indigo-900;
+    background-color: var(--betf4-surface);
+    color: var(--betf4-navy);
+    @apply antialiased selection:bg-[#EAF1FF] selection:text-[#0017CB];
   }
+}
+
+.betf4-ribbon {
+  background: linear-gradient(90deg, #0017cb 0% 34%, #007a14 34% 68%, #ffd51e 68% 100%);
+}
+
+.betf4-hero-grid {
+  background-color: #071b31;
+  background-image:
+    radial-gradient(circle at 85% 15%, rgba(255, 213, 30, 0.16), transparent 40%),
+    radial-gradient(circle at 12% 88%, rgba(0, 169, 110, 0.18), transparent 45%),
+    linear-gradient(rgba(0, 23, 203, 0.16) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 23, 203, 0.16) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
 }
 
 ::-webkit-scrollbar {
@@ -17,9 +44,9 @@
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(148, 163, 184, 0.45);
+  background: rgba(7, 27, 49, 0.22);
   border-radius: 999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(100, 116, 139, 0.65);
+  background: rgba(0, 23, 203, 0.45);
 }

@@ -69,7 +69,7 @@ export default function ContactsPage() {
     <AppShell>
       <div className="flex-1 overflow-y-auto p-6 lg:p-8">
         <header className="mb-6">
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">Jugadores B2C</h1>
+          <h1 className="text-2xl font-bold tracking-tight text-betf4-navy">Jugadores B2C</h1>
           <p className="mt-0.5 text-sm text-slate-500">
             Directorio protegido con control RBAC, teléfonos +58 y vinculación directa a Betf4.
           </p>
@@ -77,7 +77,7 @@ export default function ContactsPage() {
 
         <form
           onSubmit={(e) => void handleCreate(e)}
-          className="mb-6 grid grid-cols-1 gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm md:grid-cols-4"
+          className="mb-6 grid grid-cols-1 gap-3 rounded-2xl border border-betf4-border bg-white p-4 shadow-sm md:grid-cols-4"
         >
           <input
             type="text"
@@ -85,7 +85,7 @@ export default function ContactsPage() {
             placeholder="Nombre del jugador"
             value={fullName}
             onChange={(e) => setFullName(e.target.value)}
-            className="rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 outline-none focus:border-emerald-500 focus:bg-white"
+            className="rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm text-betf4-navy placeholder-slate-400 outline-none focus:border-betf4-blue focus:bg-white"
           />
           <input
             type="text"
@@ -93,18 +93,18 @@ export default function ContactsPage() {
             placeholder="+584121234567"
             value={phoneE164}
             onChange={(e) => setPhoneE164(e.target.value)}
-            className="rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 outline-none focus:border-emerald-500 focus:bg-white"
+            className="rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm text-betf4-navy placeholder-slate-400 outline-none focus:border-betf4-blue focus:bg-white"
           />
           <input
             type="text"
             placeholder="ID Betf4 (opcional)"
             value={betf4PlayerId}
             onChange={(e) => setBetf4PlayerId(e.target.value)}
-            className="rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 outline-none focus:border-emerald-500 focus:bg-white"
+            className="rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm text-betf4-navy placeholder-slate-400 outline-none focus:border-betf4-blue focus:bg-white"
           />
           <button
             type="submit"
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700"
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-betf4-blue px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-betf4-blueDark"
           >
             <UserPlus className="h-4 w-4" />
             Registrar jugador
@@ -124,14 +124,14 @@ export default function ContactsPage() {
             placeholder="Buscar por nombre, teléfono +58, cédula o ID Betf4..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-10 pr-4 text-sm text-slate-900 placeholder-slate-400 shadow-sm outline-none focus:border-emerald-500"
+            className="w-full rounded-xl border border-betf4-border bg-white py-2.5 pl-10 pr-4 text-sm text-betf4-navy placeholder-slate-400 shadow-sm outline-none focus:border-betf4-blue"
           />
         </div>
 
-        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div className="overflow-hidden rounded-2xl border border-betf4-border bg-white shadow-sm">
           <table className="w-full border-collapse text-left text-sm">
             <thead>
-              <tr className="border-b border-slate-200 bg-slate-50 text-xs uppercase tracking-wider text-slate-500">
+              <tr className="border-b border-betf4-border bg-slate-50 text-xs uppercase tracking-wider text-slate-500">
                 <th className="px-4 py-3">Jugador</th>
                 <th className="px-4 py-3">Teléfono</th>
                 <th className="px-4 py-3">ID Betf4</th>
@@ -144,10 +144,10 @@ export default function ContactsPage() {
                 <tr key={c.id} className="transition hover:bg-slate-50">
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-2.5">
-                      <div className="flex h-8 w-8 items-center justify-center rounded-full bg-emerald-100 text-xs font-bold text-emerald-800">
+                      <div className="flex h-8 w-8 items-center justify-center rounded-full bg-betf4-surfaceAlt text-xs font-bold text-betf4-navy">
                         {c.fullName.slice(0, 2).toUpperCase()}
                       </div>
-                      <span className="font-semibold text-slate-900">{c.fullName}</span>
+                      <span className="font-semibold text-betf4-navy">{c.fullName}</span>
                     </div>
                   </td>
                   <td className="px-4 py-3 font-mono text-xs text-slate-600">{c.phoneE164}</td>
@@ -161,7 +161,7 @@ export default function ContactsPage() {
                     )}
                   </td>
                   <td className="px-4 py-3">
-                    <span className="rounded bg-emerald-50 px-2 py-0.5 text-xs font-semibold text-emerald-700">
+                    <span className="rounded bg-betf4-surfaceAlt px-2 py-0.5 text-xs font-semibold text-betf4-blue">
                       {c.sourceChannel}
                     </span>
                   </td>
@@ -169,7 +169,7 @@ export default function ContactsPage() {
                     <button
                       type="button"
                       onClick={() => void handleOpenChat(c.id)}
-                      className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-emerald-700"
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-betf4-blue px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-betf4-blueDark"
                     >
                       <MessageSquarePlus className="h-3.5 w-3.5" />
                       Abrir chat
