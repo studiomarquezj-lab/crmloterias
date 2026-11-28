@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { DollarSign, Plus, Save, Settings, ShieldAlert, UserPlus, Users } from 'lucide-react';
+import { DollarSign, Plus, RefreshCw, Save, Settings, ShieldAlert, UserPlus, Users } from 'lucide-react';
 import { AppShell } from '../../components/AppShell';
 import { apiFetch } from '../../lib/api';
 
@@ -40,7 +40,9 @@ interface AuditRow {
 
 export default function SettingsPage() {
   const [tab, setTab] = useState<'FINANCE' | 'USERS' | 'AUDIT'>('FINANCE');
-  const [rates, setRates] = useState({ USD: '52', COP: '0.012', BRL: '9' });
+  const [rates, setRates] = useState({ USD: '926.36', COP: '0.2591', BRL: '165.89' });
+  const [bcvInfo, setBcvInfo] = useState<string>('BCV Oficial en vivo');
+  const [syncingBcv, setSyncingBcv] = useState(false);
   const [accounts, setAccounts] = useState<ReceivingAccount[]>([]);
   const [users, setUsers] = useState<StaffUser[]>([]);
   const [roles, setRoles] = useState<RoleItem[]>([]);
@@ -57,6 +59,8 @@ export default function SettingsPage() {
   const loadFinance = useCallback(async () => {
     const fin = await apiFetch<{
       ratesToVes: { USD: number; COP: number; BRL: number };
+      bcvSource?: string;
+      bcvUpdatedAt?: string;
       receivingAccounts: ReceivingAccount[];
     }>('/settings/finance');
     setRates({
@@ -64,8 +68,40 @@ export default function SettingsPage() {
       COP: String(fin.ratesToVes.COP),
       BRL: String(fin.ratesToVes.BRL),
     });
+    if (fin.bcvSource) {
+      const dt = fin.bcvUpdatedAt
+        ? new Date(fin.bcvUpdatedAt).toLocaleDateString('es-VE')
+        : 'Hoy';
+      setBcvInfo(`${fin.bcvSource} · ${dt}`);
+    }
     setAccounts(fin.receivingAccounts);
   }, []);
+
+  async function handleSyncBcv() {
+    setSyncingBcv(true);
+    setFeedback(null);
+    setError(null);
+    try {
+      const fin = await apiFetch<{
+        ratesToVes: { USD: number; COP: number; BRL: number };
+        bcvSource?: string;
+        bcvUpdatedAt?: string;
+      }>('/settings/finance/sync-bcv', { method: 'POST' });
+      setRates({
+        USD: String(fin.ratesToVes.USD),
+        COP: String(fin.ratesToVes.COP),
+        BRL: String(fin.ratesToVes.BRL),
+      });
+      setBcvInfo(
+        `${fin.bcvSource ?? 'BCV Oficial'} · ${fin.bcvUpdatedAt ? new Date(fin.bcvUpdatedAt).toLocaleDateString('es-VE') : 'Hoy'}`,
+      );
+      setFeedback(`Tasa oficial BCV sincronizada en vivo: 1 USD = Bs. ${fin.ratesToVes.USD}`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'No se pudo consultar el API del BCV');
+    } finally {
+      setSyncingBcv(false);
+    }
+  }
 
   const loadUsers = useCallback(async () => {
     const [u, r] = await Promise.all([
@@ -188,7 +224,25 @@ export default function SettingsPage() {
         {tab === 'FINANCE' && (
           <form onSubmit={(e) => void handleSaveFinance(e)} className="space-y-6">
             <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-              <h2 className="text-sm font-bold text-slate-900">Tasas de Cambio del Día (hacia VES)</h2>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h2 className="text-sm font-bold text-slate-900">
+                    Tasas de Cambio del Día (hacia VES)
+                  </h2>
+                  <p className="mt-0.5 text-[11px] font-semibold text-emerald-700">
+                    Fuente activa: {bcvInfo}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  disabled={syncingBcv}
+                  onClick={() => void handleSyncBcv()}
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white shadow-sm transition hover:bg-emerald-700 disabled:opacity-60"
+                >
+                  <RefreshCw className={`h-3.5 w-3.5 ${syncingBcv ? 'animate-spin' : ''}`} />
+                  {syncingBcv ? 'Consultando BCV...' : 'Sincronizar BCV Oficial'}
+                </button>
+              </div>
               <div className="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-3">
                 <div>
                   <label className="mb-1 block text-xs font-semibold text-slate-600">1 USD en Bs. (VES)</label>

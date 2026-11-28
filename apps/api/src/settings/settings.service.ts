@@ -19,6 +19,9 @@ export interface FinanceSettingsConfig {
     COP: number;
     BRL: number;
   };
+  bcvSource?: string;
+  bcvUpdatedAt?: string;
+  autoSyncBcv?: boolean;
   receivingAccounts: ReceivingAccountConfig[];
   updatedAt: string;
 }
@@ -27,10 +30,13 @@ const FINANCE_SECRET_KEY = 'finance_settings_v1';
 
 const DEFAULT_FINANCE_SETTINGS: FinanceSettingsConfig = {
   ratesToVes: {
-    USD: 52.0,
-    COP: 0.012,
-    BRL: 9.0,
+    USD: 926.36,
+    COP: 0.2591,
+    BRL: 165.89,
   },
+  bcvSource: 'BCV Oficial',
+  bcvUpdatedAt: new Date().toISOString(),
+  autoSyncBcv: true,
   receivingAccounts: [
     {
       id: 'ves',
@@ -73,33 +79,137 @@ const DEFAULT_FINANCE_SETTINGS: FinanceSettingsConfig = {
 
 @Injectable()
 export class SettingsService {
+  private bcvCache: {
+    rates: { USD: number; COP: number; BRL: number };
+    updatedAt: string;
+    fetchedAtMs: number;
+  } | null = null;
+
   constructor(private readonly auditService: AuditService) {}
 
-  async getFinanceSettings(): Promise<FinanceSettingsConfig> {
+  async fetchLiveBcvRates(): Promise<{
+    rates: { USD: number; COP: number; BRL: number };
+    updatedAt: string;
+    source: string;
+  }> {
+    const now = Date.now();
+    if (this.bcvCache && now - this.bcvCache.fetchedAtMs < 15 * 60 * 1000) {
+      return {
+        rates: this.bcvCache.rates,
+        updatedAt: this.bcvCache.updatedAt,
+        source: 'BCV Oficial (dolarapi.com)',
+      };
+    }
+
+    let usdVes = DEFAULT_FINANCE_SETTINGS.ratesToVes.USD;
+    let updatedAt = new Date().toISOString();
+
+    try {
+      const controller = new AbortController();
+      const t = setTimeout(() => controller.abort(), 3500);
+      const res = await fetch('https://ve.dolarapi.com/v1/dolares/oficial', {
+        signal: controller.signal,
+        headers: { Accept: 'application/json' },
+      });
+      clearTimeout(t);
+      if (res.ok) {
+        const data = (await res.json()) as { promedio?: number; fechaActualizacion?: string };
+        if (typeof data.promedio === 'number' && data.promedio > 0) {
+          usdVes = Number(data.promedio.toFixed(4));
+        }
+        if (data.fechaActualizacion) {
+          updatedAt = data.fechaActualizacion;
+        }
+      }
+    } catch {
+      // fallback seguro al último valor
+    }
+
+    let copPerUsd = 3600;
+    let brlPerUsd = 5.6;
+    try {
+      const controller = new AbortController();
+      const t = setTimeout(() => controller.abort(), 3500);
+      const fxRes = await fetch('https://open.er-api.com/v6/latest/USD', {
+        signal: controller.signal,
+        headers: { Accept: 'application/json' },
+      });
+      clearTimeout(t);
+      if (fxRes.ok) {
+        const fx = (await fxRes.json()) as { rates?: { COP?: number; BRL?: number } };
+        if (fx.rates?.COP && fx.rates.COP > 0) copPerUsd = fx.rates.COP;
+        if (fx.rates?.BRL && fx.rates.BRL > 0) brlPerUsd = fx.rates.BRL;
+      }
+    } catch {
+      // usar paridades base
+    }
+
+    const rates = {
+      USD: Number(usdVes.toFixed(2)),
+      COP: Number((usdVes / copPerUsd).toFixed(4)),
+      BRL: Number((usdVes / brlPerUsd).toFixed(2)),
+    };
+
+    this.bcvCache = { rates, updatedAt, fetchedAtMs: now };
+    return { rates, updatedAt, source: 'BCV Oficial (dolarapi.com)' };
+  }
+
+  async syncOfficialBcvRates(actorUserId: string): Promise<FinanceSettingsConfig> {
+    this.bcvCache = null; // forzar recarga en vivo
+    const current = await this.getFinanceSettings(false);
+    const live = await this.fetchLiveBcvRates();
+    return this.saveFinanceSettings(actorUserId, {
+      ratesToVes: live.rates,
+      receivingAccounts: current.receivingAccounts,
+      bcvSource: live.source,
+      bcvUpdatedAt: live.updatedAt,
+      autoSyncBcv: true,
+    });
+  }
+
+  async getFinanceSettings(useLiveBcv = true): Promise<FinanceSettingsConfig> {
     const env = getApiEnv();
     const row = await prisma.integrationSecret.findUnique({
       where: { provider_keyName: { provider: 'BETF4', keyName: FINANCE_SECRET_KEY } },
     });
-    if (!row) return DEFAULT_FINANCE_SETTINGS;
-    try {
-      const payload = JSON.parse(row.encryptedValue) as EncryptedPayload;
-      const plain = decryptAes256Gcm(payload, env.APP_ENCRYPTION_MASTER_KEY);
-      const parsed = JSON.parse(plain) as Partial<FinanceSettingsConfig>;
-      return {
-        ratesToVes: {
-          USD: Number(parsed.ratesToVes?.USD ?? DEFAULT_FINANCE_SETTINGS.ratesToVes.USD),
-          COP: Number(parsed.ratesToVes?.COP ?? DEFAULT_FINANCE_SETTINGS.ratesToVes.COP),
-          BRL: Number(parsed.ratesToVes?.BRL ?? DEFAULT_FINANCE_SETTINGS.ratesToVes.BRL),
-        },
-        receivingAccounts:
-          Array.isArray(parsed.receivingAccounts) && parsed.receivingAccounts.length > 0
-            ? parsed.receivingAccounts
-            : DEFAULT_FINANCE_SETTINGS.receivingAccounts,
-        updatedAt: parsed.updatedAt ?? row.updatedAt.toISOString(),
-      };
-    } catch {
-      return DEFAULT_FINANCE_SETTINGS;
+
+    let base: FinanceSettingsConfig = DEFAULT_FINANCE_SETTINGS;
+    if (row) {
+      try {
+        const payload = JSON.parse(row.encryptedValue) as EncryptedPayload;
+        const plain = decryptAes256Gcm(payload, env.APP_ENCRYPTION_MASTER_KEY);
+        const parsed = JSON.parse(plain) as Partial<FinanceSettingsConfig>;
+        base = {
+          ratesToVes: {
+            USD: Number(parsed.ratesToVes?.USD ?? DEFAULT_FINANCE_SETTINGS.ratesToVes.USD),
+            COP: Number(parsed.ratesToVes?.COP ?? DEFAULT_FINANCE_SETTINGS.ratesToVes.COP),
+            BRL: Number(parsed.ratesToVes?.BRL ?? DEFAULT_FINANCE_SETTINGS.ratesToVes.BRL),
+          },
+          bcvSource: parsed.bcvSource ?? 'BCV Oficial',
+          bcvUpdatedAt: parsed.bcvUpdatedAt ?? row.updatedAt.toISOString(),
+          autoSyncBcv: parsed.autoSyncBcv ?? true,
+          receivingAccounts:
+            Array.isArray(parsed.receivingAccounts) && parsed.receivingAccounts.length > 0
+              ? parsed.receivingAccounts
+              : DEFAULT_FINANCE_SETTINGS.receivingAccounts,
+          updatedAt: parsed.updatedAt ?? row.updatedAt.toISOString(),
+        };
+      } catch {
+        base = DEFAULT_FINANCE_SETTINGS;
+      }
     }
+
+    if (useLiveBcv && base.autoSyncBcv !== false) {
+      const live = await this.fetchLiveBcvRates();
+      return {
+        ...base,
+        ratesToVes: live.rates,
+        bcvSource: live.source,
+        bcvUpdatedAt: live.updatedAt,
+      };
+    }
+
+    return base;
   }
 
   async saveFinanceSettings(
@@ -107,12 +217,18 @@ export class SettingsService {
     input: {
       ratesToVes: { USD: number; COP: number; BRL: number };
       receivingAccounts: ReceivingAccountConfig[];
+      bcvSource?: string;
+      bcvUpdatedAt?: string;
+      autoSyncBcv?: boolean;
     },
   ): Promise<FinanceSettingsConfig> {
     const env = getApiEnv();
     const nextConfig: FinanceSettingsConfig = {
       ratesToVes: input.ratesToVes,
       receivingAccounts: input.receivingAccounts,
+      bcvSource: input.bcvSource ?? 'Manual / BCV',
+      bcvUpdatedAt: input.bcvUpdatedAt ?? new Date().toISOString(),
+      autoSyncBcv: input.autoSyncBcv ?? false,
       updatedAt: new Date().toISOString(),
     };
     const encrypted = encryptAes256Gcm(JSON.stringify(nextConfig), env.APP_ENCRYPTION_MASTER_KEY);

@@ -62,6 +62,12 @@ export class SettingsController {
     return this.settingsService.saveFinanceSettings(req.user?.id ?? 'system', parsed.data);
   }
 
+  @Post('finance/sync-bcv')
+  @RequirePermission('inbox:view_own')
+  syncBcv(@Req() req: AuthedReq) {
+    return this.settingsService.syncOfficialBcvRates(req.user?.id ?? 'system');
+  }
+
   @Get('roles')
   @RequirePermission('users:manage')
   listRoles() {
