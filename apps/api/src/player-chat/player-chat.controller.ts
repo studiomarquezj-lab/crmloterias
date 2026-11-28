@@ -45,7 +45,7 @@ function setPlayerSessionCookie(reply: FastifyReply, token: string): void {
   const env = getApiEnv();
   reply.setCookie(PLAYER_COOKIE_NAME, token, {
     httpOnly: true,
-    sameSite: 'lax',
+    sameSite: env.NODE_ENV === 'production' ? 'none' : 'lax',
     secure: env.NODE_ENV === 'production',
     path: '/',
     maxAge: PLAYER_COOKIE_MAX_AGE,

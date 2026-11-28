@@ -44,7 +44,7 @@ export class AuthController {
     reply.setCookie(REFRESH_COOKIE_NAME, result.refreshToken, {
       httpOnly: true,
       secure: env.NODE_ENV === 'production',
-      sameSite: 'strict',
+      sameSite: env.NODE_ENV === 'production' ? 'none' : 'lax',
       path: '/api/v1/auth',
       maxAge: env.JWT_REFRESH_TTL_DAYS * 24 * 60 * 60,
     });
@@ -76,7 +76,7 @@ export class AuthController {
     reply.setCookie(REFRESH_COOKIE_NAME, result.refreshToken, {
       httpOnly: true,
       secure: env.NODE_ENV === 'production',
-      sameSite: 'strict',
+      sameSite: env.NODE_ENV === 'production' ? 'none' : 'lax',
       path: '/api/v1/auth',
       maxAge: env.JWT_REFRESH_TTL_DAYS * 24 * 60 * 60,
     });
