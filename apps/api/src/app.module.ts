@@ -14,6 +14,8 @@ import { HealthController } from './health/health.controller';
 import { PipelinesModule } from './pipelines/pipelines.module';
 import { PlayerChatModule } from './player-chat/player-chat.module';
 import { PermissionsGuard } from './rbac/permissions.guard';
+import { ReportsModule } from './reports/reports.module';
+import { SettingsModule } from './settings/settings.module';
 
 @Module({
   imports: [
@@ -34,6 +36,8 @@ import { PermissionsGuard } from './rbac/permissions.guard';
     DashboardModule,
     PlayerChatModule,
     AiAgentModule,
+    SettingsModule,
+    ReportsModule,
   ],
   controllers: [HealthController],
   providers: [

@@ -38,6 +38,23 @@ export function getStoredUser(): AuthUser | null {
   }
 }
 
+export async function restoreCrmSession(): Promise<AuthUser | null> {
+  const existing = getStoredUser();
+  if (existing && getAccessToken()) return existing;
+  try {
+    const refreshRes = await fetch(`${API_BASE}/auth/refresh`, {
+      method: 'POST',
+      credentials: 'include',
+    });
+    if (!refreshRes.ok) return null;
+    const refreshed = (await refreshRes.json()) as { accessToken: string; user: AuthUser };
+    setAuthSession(refreshed.accessToken, refreshed.user);
+    return refreshed.user;
+  } catch {
+    return null;
+  }
+}
+
 function getAccessToken(): string | null {
   if (accessTokenMemory) return accessTokenMemory;
   if (typeof window === 'undefined') return null;

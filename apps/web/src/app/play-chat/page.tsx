@@ -139,7 +139,7 @@ export default function PlayChatPage() {
   const [repStatusMsg, setRepStatusMsg] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
-  const OFFICIAL_PAY_ACCOUNTS = [
+  const DEFAULT_OFFICIAL_ACCOUNTS = [
     {
       id: 'ves',
       title: 'Pago Móvil (Bolívares VES)',
@@ -171,6 +171,7 @@ export default function PlayChatPage() {
       details: 'PIX: pix@triplepiramidedeoro.com',
     },
   ];
+  const [officialPayAccounts, setOfficialPayAccounts] = useState(DEFAULT_OFFICIAL_ACCOUNTS);
 
   async function handleCopyPayAccount(id: string, text: string) {
     try {
@@ -201,6 +202,7 @@ export default function PlayChatPage() {
     setRepStatusMsg(null);
     const res = await fetch(`${API_BASE}/player-chat/report-payment`, {
       method: 'POST',
+      credentials: 'include',
       headers: {
         'Content-Type': 'application/json',
         Authorization: `Bearer ${token}`,
@@ -222,7 +224,12 @@ export default function PlayChatPage() {
       setShowReportPayment(false);
       await loadChatData(token);
     } else {
-      setRepStatusMsg('Revisa los datos (referencia min. 4 caracteres, monto y captura).');
+      const errBody = (await res.json().catch(() => ({}))) as { message?: string };
+      setRepStatusMsg(
+        typeof errBody.message === 'string'
+          ? errBody.message
+          : 'Revisa los datos (referencia min. 4 caracteres, monto y captura).',
+      );
     }
   }
 
@@ -232,12 +239,51 @@ export default function PlayChatPage() {
   const bottomRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    const savedToken = sessionStorage.getItem('player_chat_token');
-    const savedPlayer = sessionStorage.getItem('player_chat_profile');
-    if (savedToken && savedPlayer) {
-      setToken(savedToken);
-      setPlayer(JSON.parse(savedPlayer) as PlayerProfile);
-    }
+    // Restaurar sesión automáticamente desde Cookie HttpOnly (30 días) o sessionStorage
+    void (async () => {
+      try {
+        const res = await fetch(`${API_BASE}/player-chat/me`, {
+          credentials: 'include',
+        });
+        if (res.ok) {
+          const data = (await res.json()) as { playerToken?: string; player?: PlayerProfile };
+          if (data.player) {
+            const activeTok = data.playerToken || sessionStorage.getItem('player_chat_token') || 'cookie';
+            sessionStorage.setItem('player_chat_token', activeTok);
+            sessionStorage.setItem('player_chat_profile', JSON.stringify(data.player));
+            setToken(activeTok);
+            setPlayer(data.player);
+            setPayHolder(data.player.fullName);
+            return;
+          }
+        }
+      } catch {
+        // Fallback a sessionStorage si hay error temporal
+      }
+      const savedToken = sessionStorage.getItem('player_chat_token');
+      const savedPlayer = sessionStorage.getItem('player_chat_profile');
+      if (savedToken && savedPlayer) {
+        setToken(savedToken);
+        setPlayer(JSON.parse(savedPlayer) as PlayerProfile);
+      }
+    })();
+
+    // Cargar cuentas receptoras oficiales dinámicas desde Configuración del CRM
+    void (async () => {
+      try {
+        const res = await fetch(`${API_BASE}/settings/finance/public`);
+        if (res.ok) {
+          const fin = (await res.json()) as {
+            receivingAccounts?: Array<{ id: string; title: string; copyText: string; details: string }>;
+          };
+          if (Array.isArray(fin.receivingAccounts) && fin.receivingAccounts.length > 0) {
+            setOfficialPayAccounts(fin.receivingAccounts);
+          }
+        }
+      } catch {
+        // Usar cuentas por defecto
+      }
+    })();
   }, []);
 
   useEffect(() => {
@@ -254,9 +300,9 @@ export default function PlayChatPage() {
       const qTickets = ticketParams.toString() ? `?${ticketParams.toString()}` : '';
       const qLot = lotteryFilter ? `?lottery=${encodeURIComponent(lotteryFilter)}` : '';
       const [msgsRes, ticketsRes, payRes, resResults] = await Promise.all([
-        fetch(`${API_BASE}/player-chat/messages`, { headers }),
-        fetch(`${API_BASE}/player-chat/tickets${qTickets}`, { headers }),
-        fetch(`${API_BASE}/player-chat/payment-methods`, { headers }),
+        fetch(`${API_BASE}/player-chat/messages`, { headers, credentials: 'include' }),
+        fetch(`${API_BASE}/player-chat/tickets${qTickets}`, { headers, credentials: 'include' }),
+        fetch(`${API_BASE}/player-chat/payment-methods`, { headers, credentials: 'include' }),
         fetch(`${API_BASE}/player-chat/results${qLot}`),
       ]);
       if (msgsRes.ok) setMessages((await msgsRes.json()) as ChatMessage[]);
@@ -291,6 +337,7 @@ export default function PlayChatPage() {
     setAuthError(null);
     const res = await fetch(`${API_BASE}/player-chat/login`, {
       method: 'POST',
+      credentials: 'include',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         identifier: loginIdentifier.trim(),
@@ -364,6 +411,7 @@ export default function PlayChatPage() {
     setAuthError(null);
     const res = await fetch(`${API_BASE}/player-chat/verify-otp`, {
       method: 'POST',
+      credentials: 'include',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         identifier: otpIdentifier,
@@ -1179,7 +1227,7 @@ export default function PlayChatPage() {
               </button>
             </div>
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-              {OFFICIAL_PAY_ACCOUNTS.map((acc) => (
+              {officialPayAccounts.map((acc) => (
                 <div
                   key={acc.id}
                   className="flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 p-2.5 text-xs"

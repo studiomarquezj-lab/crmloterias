@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState, type ReactNode } from 'react';
 import {
+  BarChart3,
   Bot,
   CreditCard,
   Kanban,
@@ -12,21 +13,24 @@ import {
   MessageSquareText,
   PanelLeftClose,
   PanelLeftOpen,
+  Settings,
   ShieldCheck,
   Smartphone,
   Ticket,
   Users,
 } from 'lucide-react';
 import type { AuthUser } from '@crm/contracts';
-import { apiFetch, clearAuthSession, getStoredUser } from '../lib/api';
+import { apiFetch, clearAuthSession, restoreCrmSession } from '../lib/api';
 
 const NAV_ITEMS = [
   { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/inbox', label: 'Bandeja Unificada', icon: MessageSquareText },
   { href: '/payments', label: 'Verificación de Pagos', icon: CreditCard },
+  { href: '/reports', label: 'Cierre Diario y Premios', icon: BarChart3 },
   { href: '/ai-agent', label: 'Agente IA & RAG', icon: Bot },
   { href: '/pipelines', label: 'Pipelines Kanban', icon: Kanban },
   { href: '/contacts', label: 'Jugadores B2C', icon: Users },
+  { href: '/settings', label: 'Tasas, Cuentas y Audit', icon: Settings },
 ];
 
 export function AppShell({ children }: { children: ReactNode }) {
@@ -36,12 +40,18 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [collapsed, setCollapsed] = useState(false);
 
   useEffect(() => {
-    const stored = getStoredUser();
-    if (!stored) {
-      router.replace('/login');
-      return;
-    }
-    setUser(stored);
+    let active = true;
+    void restoreCrmSession().then((restored) => {
+      if (!active) return;
+      if (!restored) {
+        router.replace('/login');
+        return;
+      }
+      setUser(restored);
+    });
+    return () => {
+      active = false;
+    };
   }, [router]);
 
   async function handleLogout() {

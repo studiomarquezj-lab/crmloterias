@@ -72,11 +72,35 @@ export class PlayerChatService {
     }
   }
 
-  async verifyPlayerToken(authHeader: string | undefined): Promise<PlayerTokenPayload> {
-    if (!authHeader || !authHeader.startsWith('Bearer ')) {
-      throw new UnauthorizedException('Sesión de jugador requerida');
+  async verifyPlayerToken(
+    authHeader: string | undefined,
+    cookieToken?: string,
+  ): Promise<PlayerTokenPayload> {
+    if (authHeader && authHeader.startsWith('Bearer ')) {
+      return this.verifyRawToken(authHeader.slice(7));
     }
-    return this.verifyRawToken(authHeader.slice(7));
+    if (cookieToken && cookieToken.trim().length > 0) {
+      return this.verifyRawToken(cookieToken);
+    }
+    throw new UnauthorizedException('Sesión de jugador requerida');
+  }
+
+  async getSessionProfile(player: PlayerTokenPayload) {
+    const contact = await prisma.contact.findFirst({
+      where: { id: player.sub, deletedAt: null },
+    });
+    if (!contact) throw new UnauthorizedException('Cuenta no encontrada');
+    return {
+      player: {
+        id: contact.id,
+        fullName: contact.fullName,
+        phoneE164: contact.phoneE164,
+        email: contact.email,
+        idDocDisplay: contact.idDocType ? `${contact.idDocType}-Verificado` : undefined,
+        betf4PlayerId: contact.betf4PlayerId,
+      },
+      conversationId: player.conversationId,
+    };
   }
 
   streamForPlayer(conversationId: string) {
@@ -159,7 +183,7 @@ export class PlayerChatService {
       },
       {
         secret: env.JWT_ACCESS_SECRET,
-        expiresIn: '12h',
+        expiresIn: '30d',
         audience: 'player-webchat',
       },
     );
@@ -449,11 +473,116 @@ export class PlayerChatService {
       },
     });
 
-    // 🤖 Agente IA 24/7 en Piloto Automático: responde con RAG y crea SOLICITUD si detecta jugada
-    if (input.content && input.content.trim().length > 0) {
+    // 🤖 Agente IA 24/7 en Piloto Automático: handoff a humano, auto-reporte de pago y auto-solicitud
+    const trimmedText = input.content?.trim() ?? '';
+    const isHandoffIntent =
+      /\b(humano|agente|operador|asesor|soporte|reclamo|queja|estafa|molest[oa]|cobrar\s+premio|gan[eé]|premio)\b/i.test(
+        trimmedText,
+      );
+
+    if (isHandoffIntent) {
+      await prisma.conversation.update({
+        where: { id: player.conversationId },
+        data: { status: 'PENDING', lastMessagePreview: `🙋 Escalamiento humano: ${trimmedText.slice(0, 180)}` },
+      });
+      await prisma.message.create({
+        data: {
+          conversationId: player.conversationId,
+          direction: 'INTERNAL_NOTE',
+          senderType: 'SYSTEM',
+          content: `🚨 Agente IA pausado: el jugador solicitó atención humana o cobro/reclamo ("${trimmedText.slice(0, 140)}").`,
+          deliveryStatus: 'DELIVERED',
+        },
+      });
+      const handoffMsg = await prisma.message.create({
+        data: {
+          conversationId: player.conversationId,
+          direction: 'OUTBOUND',
+          senderType: 'BOT',
+          content: `Con mucho gusto, Sr. ${player.fullName.split(' ')[0]}. Ya transferí su caso a un taquillero/administrador humano con prioridad. En breve le atienden por este mismo chat.`,
+          deliveryStatus: 'SENT',
+        },
+      });
+      this.realtimeService.emit({
+        type: 'message.created',
+        conversationId: player.conversationId,
+        payload: {
+          id: handoffMsg.id,
+          direction: handoffMsg.direction,
+          content: handoffMsg.content,
+          createdAt: handoffMsg.createdAt.toISOString(),
+        },
+      });
+    } else if (storedAttachment?.kind === 'image' && /\d{5,}/.test(trimmedText)) {
+      // Si el jugador sube captura + referencia en el chat, pre-creamos reporte PENDIENTE en /payments
+      const refMatch = trimmedText.match(/\b(\d{5,16})\b/);
+      const amountMatch = trimmedText.match(/(?:bs|usd|\$|cop|brl|monto|por)\s*[:=]?\s*(\d+(?:[.,]\d{1,2})?)/i);
+      const refNumber = refMatch?.[1];
+      if (refNumber) {
+        try {
+          await this.assertUniquePaymentReference(refNumber);
+          const admin = await prisma.user.findFirst({ select: { id: true } });
+          if (admin) {
+            const parsedAmount = amountMatch ? Number(amountMatch[1]!.replace(',', '.')) : 0;
+            await prisma.betf4ManualAction.create({
+              data: {
+                contactId: player.sub,
+                actionType: 'SUPPORT_ESCALATION',
+                amount: parsedAmount,
+                currency: /usd|\$|zelle|binance/i.test(trimmedText) ? 'USD' : 'VES',
+                referenceCode: refNumber,
+                notes: JSON.stringify({
+                  kind: 'PAYMENT_REPORT',
+                  reviewStatus: 'PENDIENTE',
+                  currency: /usd|\$|zelle|binance/i.test(trimmedText) ? 'USD' : 'VES',
+                  method: /zelle/i.test(trimmedText) ? 'ZELLE' : /binance/i.test(trimmedText) ? 'BINANCE' : 'PAGO_MOVIL',
+                  amount: parsedAmount,
+                  referenceNumber: refNumber,
+                  senderBankOrName: player.fullName,
+                  playerName: player.fullName,
+                  playerPhone: player.phoneE164,
+                  notes: `Capturado automáticamente por Agente IA desde chat: ${trimmedText.slice(0, 150)}`,
+                  screenshotDataUrl: storedAttachment.dataUrl,
+                }),
+                performedByUserId: admin.id,
+              },
+            });
+            const botReply = await prisma.message.create({
+              data: {
+                conversationId: player.conversationId,
+                direction: 'OUTBOUND',
+                senderType: 'BOT',
+                content: `Recibido, Sr. ${player.fullName.split(' ')[0]}. Registré su comprobante con referencia #${refNumber} en estado PENDIENTE de verificación bancaria. Apenas la administradora confirme el pago en el banco, le emitimos su ticket oficial.`,
+                deliveryStatus: 'SENT',
+              },
+            });
+            this.realtimeService.emit({
+              type: 'message.created',
+              conversationId: player.conversationId,
+              payload: { id: botReply.id, direction: botReply.direction, content: botReply.content },
+            });
+          }
+        } catch {
+          const dupMsg = await prisma.message.create({
+            data: {
+              conversationId: player.conversationId,
+              direction: 'OUTBOUND',
+              senderType: 'BOT',
+              content: `Sr. ${player.fullName.split(' ')[0]}, la referencia #${refNumber} ya fue registrada anteriormente en el sistema. Si se trata de otro pago, por favor indique la nueva referencia o use el botón "Reportar Pago".`,
+              deliveryStatus: 'SENT',
+            },
+          });
+          this.realtimeService.emit({
+            type: 'message.created',
+            conversationId: player.conversationId,
+            payload: { id: dupMsg.id, direction: dupMsg.direction, content: dupMsg.content },
+          });
+        }
+      }
+    } else if (trimmedText.length > 0) {
       const aiCfg = await this.aiAgentService.getConfig();
       if (aiCfg.mode === 'AUTOPILOT') {
-        const aiResult = await this.aiAgentService.generateReply(input.content, player.fullName);
+        const aiResult = await this.aiAgentService.generateReply(trimmedText, player.fullName);
 
         let extraTicketNotice = '';
         if (aiCfg.autoCreateSolicitud && aiResult.detectedPlay && aiResult.detectedPlay.amount) {
@@ -535,6 +664,44 @@ export class PlayerChatService {
     };
   }
 
+  /**
+   * Anti-fraude: impide reutilizar una referencia bancaria que ya está PENDIENTE o APROBADA.
+   */
+  private async assertUniquePaymentReference(referenceNumber: string): Promise<void> {
+    const cleanRef = referenceNumber.replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
+    if (cleanRef.length < 4) return;
+    const recent = await prisma.betf4ManualAction.findMany({
+      where: {
+        actionType: 'SUPPORT_ESCALATION',
+        referenceCode: { not: null },
+      },
+      orderBy: { createdAt: 'desc' },
+      take: 300,
+    });
+    for (const row of recent) {
+      if (!row.notes?.startsWith('{')) continue;
+      try {
+        const meta = JSON.parse(row.notes) as {
+          kind?: string;
+          reviewStatus?: string;
+          referenceNumber?: string;
+        };
+        if (meta.kind !== 'PAYMENT_REPORT') continue;
+        if (meta.reviewStatus === 'RECHAZADO') continue;
+        const existingRef = (meta.referenceNumber ?? row.referenceCode ?? '')
+          .replace(/[^a-zA-Z0-9]/g, '')
+          .toUpperCase();
+        if (existingRef && existingRef === cleanRef) {
+          throw new ConflictException(
+            `La referencia ${referenceNumber} ya fue registrada anteriormente (${meta.reviewStatus}). No se permite reutilizar comprobantes.`,
+          );
+        }
+      } catch (err) {
+        if (err instanceof ConflictException) throw err;
+      }
+    }
+  }
+
   async reportPayment(
     player: PlayerTokenPayload,
     input: {
@@ -547,6 +714,7 @@ export class PlayerChatService {
       notes?: string;
     },
   ) {
+    await this.assertUniquePaymentReference(input.referenceNumber);
     const admin = await prisma.user.findFirst({ select: { id: true } });
     if (!admin) throw new BadRequestException('Sistema sin administrador inicializado');
 
